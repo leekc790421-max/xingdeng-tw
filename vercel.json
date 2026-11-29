@@ -121,6 +121,11 @@
       "source": "/t",
       "destination": "https://tower.xingdeng.tw/firstlight",
       "permanent": true
+    },
+    {
+      "source": "/kits",
+      "destination": "https://tower.xingdeng.tw/kits",
+      "permanent": true
     }
   ],
   "headers": [
