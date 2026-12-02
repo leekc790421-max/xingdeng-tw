@@ -235,6 +235,10 @@
     {
       "path": "/api/evbeat",
       "schedule": "23 0 * * *"
+    },
+    {
+      "path": "/api/patrol",
+      "schedule": "17 1 * * *"
     }
   ]
 }
