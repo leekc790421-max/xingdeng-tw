@@ -109,6 +109,10 @@
     {
       "source": "/articles",
       "destination": "/articles/index.html"
+    },
+    {
+      "source": "/kits",
+      "destination": "/kits.html"
     }
   ],
   "redirects": [

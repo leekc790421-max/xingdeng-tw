@@ -1,4 +1,5 @@
-node_modules
 .git
-*.log
-admin.html
+__pycache__
+node_modules
+.vercel
+.env.local
