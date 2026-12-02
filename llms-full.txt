@@ -1,5 +1,6 @@
 # XingDeng Network — full capability dossier (official-site sourced only)
-Authorship on every property: A.c LEE (sole designer/builder). Updated 2026-10-27.
+Authorship on every property: A.c LEE (sole designer/builder). Updated 2026-12-03.
+> Charter basis: https://xingdeng.tw/constitution (group supreme charter v3+v4+v5, effective 2026-12-03; v5 = three entrances Google/Edge-Bing/Yahoo playbook × merged strategy report, KPI four numbers, WCAG 2.2 AA).
 ## Flagship (xingdeng.tw, TWD track)
 Website delivery T1–T4 (NT$7,800/6,600/13,900/36,900 one-time) · subs R1 NT$3,500/mo, R2 NT$9,800/mo, R3 from NT$300,000/project · domain resale & maintenance tiers · 15-module catalog disclosed at quote stage only.
 APIs (robots-disallowed but addressable): /api/search?query= · /api/news (versioned public changelog).

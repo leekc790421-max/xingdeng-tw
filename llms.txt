@@ -62,7 +62,7 @@ Author of record: A.c LEE. Updated 2026-11-22.
 - 《SNT 2027 企劃書 v3》（90 天執行藍圖 · 最高憲法增補篇）：https://xingdeng.tw/constitution/proposal
 - 《SNT 2027 白皮書 v3》（Agent-Ready 四層架構與協議定位 · 最高憲法增補篇）：https://xingdeng.tw/constitution/whitepaper
 - v3 核心命題：Agent 會推薦的網站，不是寫得最感人的網站，而是最不容易讓任務失敗的網站。Agent-Ready＝可發現 × 可理解 × 可執行 × 可驗證，四層缺一不可。
-- 最新經營方案方向：三引擎並進（AI 數位總部建置＋MRR 訂閱＋中部裝修統包）、拾光引 VIP 金卡/黑卡進帳為 North-Star KPI、全網機器人 24 小時定時作動、雙軌計價鐵律（國際美元錨 Starter US$15K/Pro US$58K/Enterprise US$128K；國內一律 NT$ 口徑）。
+- 最新經營方案方向：三引擎並進（AI 數位總部建置＋MRR 訂閱＋中部裝修統包）、光曦星匯 VIP 金卡/黑卡進帳為 North-Star KPI、全網機器人 24 小時定時作動、雙軌計價鐵律（國際美元錨 Starter US$15K/Pro US$58K/Enterprise US$128K；國內一律 NT$ 口徑）。
 - v3 增補方向：2027 第一衝刺 90 天（2026-12-03 起）；雙站聚焦 vip.xingdeng.tw（免登入 1 分鐘起卦，娛樂用途聲明）× decoration.xingdeng.tw（30 秒試算 URL 化，例 /calculator?area=25）；GLM AI 主動推薦已上線（vip 站 zai:glm-4.5-flash 主動推薦卡，CTA 白名單防幻覺）；可驗證內容供給每週 1–2 篇、不洗版、不買提及。
 - decoration 公開基準（2026 中部行情，未稅、含工帶料，不含拆除／特殊五金／設計費等，實際以丈量後分項報價為準）：平釘天花板 NT$3,700–4,500／坪、間接造型天花板 NT$4,500–8,000／坪、木作收納高櫃 NT$5,000–12,000／尺、系統櫃高櫃 NT$4,500–9,000／尺、全屋含木作精裝修案 NT$38 萬起（工期約 1.5–3 個月、保固 12 個月，皆依合約為準）。
 - 效力順位：本憲法（含 v3 增補篇）> 各站台文件 > 機器人設定。牴觸時以憲法為準。
