@@ -1,0 +1,94 @@
+{
+  "id": "/",
+  "name": "光曦星樞 SNT｜AI 數位總部",
+  "short_name": "光曦星樞",
+  "description": "專為 B2B 製造業與技術型企業打造：自動接待、解說、追蹤與轉換客戶的 AI 數位總部。",
+  "lang": "zh-Hant",
+  "dir": "ltr",
+  "start_url": "/?utm_source=pwa&utm_medium=app_icon",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "theme_color": "#F1F5F9",
+  "background_color": "#F1F5F9",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "產品方案",
+      "short_name": "方案",
+      "url": "/pricing.html?utm_source=pwa_shortcut",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "服務項目",
+      "short_name": "服務",
+      "url": "/services.html?utm_source=pwa_shortcut",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "聯絡我們",
+      "short_name": "聯絡",
+      "url": "/contact.html?utm_source=pwa_shortcut",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "知識庫",
+      "short_name": "知識",
+      "url": "/knowledge.html?utm_source=pwa_shortcut",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
