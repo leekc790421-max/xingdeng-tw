@@ -130,6 +130,11 @@
       "source": "/kits",
       "destination": "https://tower.xingdeng.tw/kits",
       "permanent": true
+    },
+    {
+      "source": "/contracts",
+      "destination": "https://tower.xingdeng.tw/contracts",
+      "permanent": true
     }
   ],
   "headers": [
