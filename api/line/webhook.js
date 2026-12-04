@@ -1,15 +1,23 @@
 /**
- * SNT 光耀星樞 — LINE 對話機器人 Webhook
- * Vercel Serverless Function
+ * SNT 光曜星棧 — LINE 對話機器人 Webhook v2.0
+ * Vercel Serverless Function（xingdeng.tw/api/line/webhook）
  *
- * 環境變數（在 Vercel 控制台設定）：
- *   LINE_CHANNEL_ACCESS_TOKEN  — Messaging API Channel Access Token
- *   LINE_CHANNEL_SECRET        — Channel Secret（用於簽章驗證）
+ * v2.0（2026-12-05）升級重點：
+ *   1. Z.ai 自然對話：會聊天、會介紹、會談業務（有 ZAI_API_KEY 時自動啟用）
+ *   2. 業務知識庫保底：AI 不可用時，關鍵字引擎仍能介紹 6 大服務 / 3 方案 / 案例
+ *   3. 全部回覆帶 UTM 導流（vip.xingdeng.tw / computing.xingdeng.tw）
+ *   4. GET 端點內建自診：回報部署端 token 的頻道身分（basicId）、額度用量、AI 可用性
+ *
+ * 環境變數：
+ *   LINE_CHANNEL_ACCESS_TOKEN  — Messaging API Channel Access Token（必填，回覆用）
+ *   LINE_CHANNEL_SECRET        — Channel Secret（簽章驗證；支援 _1/_2 輪替）
+ *   ZAI_API_KEY / Z_AI_API_KEY — Z.ai 金鑰（選填，開啟 AI 自然對話）
  */
 
 const LINE_API = 'https://api.line.me/v2/bot';
+const ZAI_URL = 'https://api.z.ai/api/paas/v4/chat/completions';
 
-// ─── 網站知識庫：機器人知道的一切 ───
+// ─── 業務知識庫：機器人知道的一切 ───
 const KNOWLEDGE = {
   services: {
     keywords: ['服務', '能做什麼', '做什麼', '項目', '業務', '幫忙', '提供', '功能'],
@@ -22,7 +30,8 @@ const KNOWLEDGE = {
 📱 廣告 + 社群代操 — IG、Threads 自動發文
 🔧 網域 + 主機代管 — DNS、SSL、Vercel 部署全包
 
-想瞭解哪個？直接問我就好 👍`
+想瞭解哪個？直接問我就好 👍
+方案細節：https://xingdeng.tw/pricing?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=pricing`
   },
   pricing: {
     keywords: ['價格', '費用', '多少錢', '方案', '收費', '報價', '預算', '定價', '月費'],
@@ -37,11 +46,11 @@ const KNOWLEDGE = {
 🚀 旗艦版 NT$ 58,000（+維運 8,000/月）
 → 完整 6 大 AI + 戰情室 + 全自動化 + 社群推播
 
-所有方案含 5 天快速上線 + 專屬顧問。
+所有方案含 5 天快速上線 + 專屬顧問，無長期合約。
 想進一步瞭解哪個方案？`
   },
   aiCustomerService: {
-    keywords: ['AI客服', '客服', '自動回覆', '回覆', '聊天機器人', '機器人', '24小時'],
+    keywords: ['AI客服', '客服', '自動回覆', '聊天機器人', '機器人', '24小時'],
     reply: `我們的 AI 客服可以：
 
 ✅ 24 小時自動回覆客戶問題
@@ -50,22 +59,20 @@ const KNOWLEDGE = {
 ✅ 可設定 FAQ、推薦方案、引導預約
 ✅ 串接 LINE、IG、網站
 
-半夜客戶私訊也不用擔心，AI 幫你自動回 👍
+就像你現在在跟我聊天這樣 👍
 想試用看看嗎？`
   },
   seo: {
     keywords: ['SEO', '搜尋', 'Google', '排名', 'GEO', 'ChatGPT', '霸榜', '曝光', '流量'],
     reply: `我們提供雙重搜尋優化：
 
-🔍 SEO（傳統搜尋引擎優化）
-→ 讓你在 Google 搜得到
-→ 含技術 SEO + 內容優化 + 結構化資料
+🔍 SEO — 讓你在 Google 搜得到
+→ 技術 SEO + 內容優化 + 結構化資料
 
-🤖 GEO（AI 搜尋引擎優化）
-→ 讓 ChatGPT、Perplexity 主動推薦你
-→ 2026 年最重要的流量來源
+🤖 GEO — 讓 ChatGPT、Perplexity 主動推薦你
+→ 2026 年最重要的新流量來源
 
-已有客戶反饋：GEO 上線後每月多 20+ 新客！
+有客戶回饋 GEO 上線後每月多 20+ 新客！
 要免費幫你做 GEO 檢測嗎？`
   },
   payment: {
@@ -77,21 +84,17 @@ const KNOWLEDGE = {
 🏪 超商代碼繳費
 📱 行動支付
 
-串接平台：綠界、Stripe、Payoneer
-自動對帳，每筆款項清清楚楚，不用再手動核對 💪`
+串接平台：綠界、Stripe、Payoneer，自動對帳 💪`
   },
   website: {
     keywords: ['架網站', '網站', '網頁', '官網', '設計', '建置', '套版', '客製'],
     reply: `架網站我們從頭包到尾：
 
-📐 規劃 — 瞭解你的需求與目標
-🎨 設計 — 響應式設計，手機電腦都好看
-💻 開發 — 含 AI 客服、表單、金流
-🚀 部署 — Vercel 全球加速，秒開
-📈 優化 — SEO + GEO 完整設定
+📐 規劃 → 🎨 設計 → 💻 開發 → 🚀 部署 → 📈 優化
+含 AI 客服、表單、金流、SEO + GEO。
 
 模板方案 3-5 天，客製化 7-10 天。
-想看案例嗎？https://xingdeng.tw/exhibition.html`
+想看案例嗎？https://xingdeng.tw/exhibition.html?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=cases`
   },
   socialMedia: {
     keywords: ['社群', 'IG', 'Instagram', 'Threads', 'FB', 'Facebook', '發文', '代操', '廣告'],
@@ -102,34 +105,27 @@ const KNOWLEDGE = {
 📊 廣告成效分析
 🎯 Google / Meta 廣告代操
 
-平台涵蓋 IG、Threads、Facebook。
-AI 幫你寫文案、排程、下廣告，你只需要做生意 💼`
+平台涵蓋 IG、Threads、Facebook，你只需要做生意 💼`
   },
   cases: {
     keywords: ['案例', '作品', '成果', '客戶', '好評', '推薦', '評價'],
     reply: `我們已服務 300+ 企業，幾位客戶的回饋：
 
-⭐ 陳老闆（餐飲業）
-「上線第一個月，線上訂位量增加 40%」
+⭐ 陳老闆（餐飲業）「上線第一個月，線上訂位量增加 40%」
+⭐ 林老師（命理業）「GEO 上線後，ChatGPT 真的會推薦我！」
+⭐ 王經理（房仲業）「廣告歸因讓我 ROI 提升 3 倍」
 
-⭐ 林老師（命理業）
-「GEO 上線後，ChatGPT 真的會推薦我！每月多 20+ 新客」
-
-⭐ 王經理（房仲業）
-「廣告歸因讓我 ROI 提升瞭 3 倍」
-
-更多案例：https://xingdeng.tw/exhibition.html`
+更多案例：https://xingdeng.tw/exhibition.html?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=cases`
   },
   contact: {
     keywords: ['聯絡', '聯繫', '電話', '地址', 'email', '信箱', '怎麼找', '在哪'],
     reply: `聯絡方式：
 
 📧 Email：service@xingdeng.tw
-🌐 官網：www.xingdeng.tw
+🌐 官網：https://xingdeng.tw/?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=home
 💬 LINE：你現在就在跟我們聊天！
 
-通常 5 分鐘內回覆（AI 秒回，人工也很快）
-有什麼想問的儘管說 😊`
+AI 秒回，真人同事也很快 😊`
   },
   faq: {
     keywords: ['FAQ', '常見', '問題', '多久', '上線', '合約', '試用', '免費'],
@@ -142,45 +138,56 @@ Q: 不懂技術可以用嗎？
 A: 完全可以！從設計到維運我們全包
 
 Q: 有合約嗎？
-A: 無長期合約，月繳可隨時停止
+A: 無長期合約，可隨時調整
 
 Q: 可以先試用嗎？
-A: 提供免費 GEO 檢測 + LINE 顧問諮詢
-
-還有其他問題嗎？`
+A: 提供免費 GEO 檢測 + LINE 顧問諮詢`
   },
   industries: {
     keywords: ['產業', '行業', '適合', '餐飲', '命理', '醫美', '房仲', '零售', '教育'],
     reply: `我們服務各種產業：
 
-🍽️ 餐飲業 — 線上訂位、AI 回覆
-🔮 命理業 — 預約系統、SEO 霸榜
-💉 醫美業 — 案例展示、客戶管理
-🏠 房仲業 — 物件展示、廣告歸因
-🛍️ 零售業 — 線上收款、庫存同步
-📚 教育業 — 課程管理、學員追蹤
+🍽️ 餐飲 — 線上訂位、AI 回覆
+🔮 命理 — 預約系統、SEO 霸榜
+💉 醫美 — 案例展示、客戶管理
+🏠 房仲 — 物件展示、廣告歸因
+🛍️ 零售 — 線上收款、庫存同步
+📚 教育 — 課程管理、學員追蹤
 
-任何需要線上攬客的行業都適合！
 你的產業是什麼？我幫你評估最適合的方案 💡`
+  },
+  vipClub: {
+    keywords: ['VIP', '會員', '星球', '社群受眾', '小資', '女生'],
+    reply: `VIP 會員星球是我們的社群服務入口 🪐
+專為小資族、女大生、輕熟女設計的專屬權益與活動。
+先免費體驗：https://vip.xingdeng.tw/try?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=try
+或逛逛會員星球：https://vip.xingdeng.tw/?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=vip`
+  },
+  computing: {
+    keywords: ['模組', '選購', '運算', '算力', '星樞', '光曦', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08'],
+    reply: `星樞模組選購中心（2027–2030 光曦星樞 P02–P08）在這裡：
+https://computing.xingdeng.tw/?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=computing
+
+每個模組的用途、價格、適用情境都寫得很清楚，慢慢挑，有問題隨時問我 😊`
   }
 };
 
-// 預設回覆
 const DEFAULT_REPLIES = [
-  '謝你的訊息！你可以問我關於：\n\n🔹 服務項目\n🔹 方案價格\n🔹 AI 客服\n🔹 SEO / GEO 霸榜\n🔹 架網站\n🔹 客戶案例\n\n或直接說你的需求，我來幫你評估 😊',
-  '你好！我是 SNT 光耀星樞的 AI 助手 🤖\n\n我可以幫你瞭解我們的服務、價格、或者回答任何關於 AI 雲端辦公室的問題。\n\n想先瞭解什麼呢？',
-];
+  `謝謝你的訊息！你可以問我關於：
 
-const GREETING_REPLIES = [
-  '你好！歡迎來到光耀星樞 SNT 👋\n\n我是 AI 助手，可以幫你瞭解：\n🔹 我們的服務（架網站、AI 客服、SEO...）\n🔹 方案價格\n🔹 客戶案例\n\n直接問我就好，不用客氣！',
-  '嗨！很高興收到你的訊息 😊\n\n你是想瞭解一下我們的服務，還是有具體的問題想問？\n\n我可以幫你快速媒合最適合的方案 💡',
+🔹 服務項目　🔹 方案價格
+🔹 AI 客服　　🔹 SEO / GEO 霸榜
+🔹 架網站　　🔹 客戶案例
+
+或直接說你的需求，我來幫你評估 😊`,
+  `你好！我是光曜星棧 SNT 的 AI 助手 🤖
+可以幫你瞭解服務、價格、AI 客服、SEO/GEO，或任何關於 AI 雲端辦公室的問題。
+想先瞭解什麼呢？`
 ];
 
 // ─── 簽章驗證 ───
-// 必須對「原始 body 位元組」計算 HMAC。Vercel 若已解析 body，
-// JSON.stringify 重組後鍵序／空白／Unicode escape 都會變，HMAC 必然不符。
 async function verifySignature(rawBody, signature, secret) {
-  if (!secret) return true; // 未設定 secret 則跳過驗證
+  if (!secret) return true;
   const crypto = await import('crypto');
   const hash = crypto.createHmac('sha256', secret).update(rawBody).digest('base64');
   const a = Buffer.from(hash, 'utf8');
@@ -189,7 +196,6 @@ async function verifySignature(rawBody, signature, secret) {
   return crypto.timingSafeEqual(a, b);
 }
 
-// 讀取未經解析的原始 body
 async function readRawBody(req) {
   if (Buffer.isBuffer(req.body)) return req.body;
   if (typeof req.body === 'string') return Buffer.from(req.body, 'utf8');
@@ -198,7 +204,6 @@ async function readRawBody(req) {
   return Buffer.concat(chunks);
 }
 
-// 支援多組 secret（LINE_CHANNEL_SECRET / _1 / _2），任一組通過即合法
 function channelSecrets() {
   return [
     process.env.LINE_CHANNEL_SECRET,
@@ -207,61 +212,39 @@ function channelSecrets() {
   ].filter(Boolean);
 }
 
-// ─── 意圖辨識 ───
+// ─── 意圖辨識（保底引擎） ───
 function detectIntent(text) {
-  const lower = text.toLowerCase().trim();
+  const lower = String(text || '').toLowerCase().trim();
 
-  // 打招呼
-  if (/^(你好|hi|hello|hey|嗨|哈囉|安安|早|午|晚)/.test(lower)) {
-    return { type: 'greeting' };
-  }
+  if (/^(你好|hi|hello|hey|嗨|哈囉|安安|早|午|晚)/.test(lower)) return { type: 'greeting' };
+  if (/^(謝謝|謝|thanks|thank you|3q|thx)/.test(lower)) return { type: 'thanks' };
+  if (/^(再見|bye|goodbye|掰掰|晚安)/.test(lower)) return { type: 'bye' };
 
-  // 謝謝
-  if (/^(謝謝|謝|thanks|thank you|3q|thx)/.test(lower)) {
-    return { type: 'thanks' };
-  }
-
-  // 再見
-  if (/^(再見|bye|goodbye|掰掰|晚安)/.test(lower)) {
-    return { type: 'bye' };
-  }
-
-  // 比對知識庫
   let bestMatch = null;
   let bestScore = 0;
-
   for (const [category, data] of Object.entries(KNOWLEDGE)) {
     let score = 0;
     for (const keyword of data.keywords) {
-      if (lower.includes(keyword.toLowerCase())) {
-        score += keyword.length; // 越長的關鍵字匹配，分數越高
-      }
+      if (lower.includes(keyword.toLowerCase())) score += keyword.length;
     }
-    if (score > bestScore) {
-      bestScore = score;
-      bestMatch = category;
-    }
+    if (score > bestScore) { bestScore = score; bestMatch = category; }
   }
-
-  if (bestMatch && bestScore > 0) {
-    return { type: 'knowledge', category: bestMatch };
-  }
-
-  // 價格相關（額外處理）
-  if (/比較|差異|區別|哪個|推薦|適合/.test(lower)) {
-    return { type: 'knowledge', category: 'pricing' };
-  }
-
+  if (bestMatch && bestScore > 0) return { type: 'knowledge', category: bestMatch };
+  if (/比較|差異|區別|哪個|推薦|適合/.test(lower)) return { type: 'knowledge', category: 'pricing' };
   return { type: 'unknown' };
 }
 
-// ─── 產生回覆 ───
 function generateReply(text) {
   const intent = detectIntent(text);
-
   switch (intent.type) {
     case 'greeting':
-      return GREETING_REPLIES[Math.floor(Math.random() * GREETING_REPLIES.length)];
+      return `你好！歡迎來到光曜星棧 SNT 👋
+我是 AI 業務顧問，可以幫你：
+🔹 瞭解 6 大服務與方案價格
+🔹 評估適合你的 AI 導入做法
+🔹 帶你逛會員星球 / 模組選購中心
+
+直接問我就好，不用客氣！`;
     case 'thanks':
       return '不客氣！有任何問題隨時找我 💪\n祝你生意興隆 🎉';
     case 'bye':
@@ -273,73 +256,130 @@ function generateReply(text) {
   }
 }
 
-// ─── 發送回覆到 LINE ───
-async function replyToLine(replyToken, messages) {
-  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
-  if (!token) {
-    console.error('LINE_CHANNEL_ACCESS_TOKEN not set');
-    return;
-  }
+// ─── Z.ai 自然對話（會聊天、會介紹、會談業務） ───
+const chatMem = new Map(); // userId -> [{role, content}]，instance 內暖記憶（best-effort）
 
-  const res = await fetch(`${LINE_API}/message/reply`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      replyToken,
-      messages: messages.map(text => ({
-        type: 'text',
-        text: text.substring(0, 2000) // LINE 單則訊息上限 2000 字
-      }))
-    })
-  });
-
-  if (!res.ok) {
-    const err = await res.text();
-    console.error('LINE API error:', res.status, err);
-  }
+function zaiKey() {
+  return process.env.ZAI_API_KEY || process.env.Z_AI_API_KEY || '';
 }
 
-// ─── 發送 push 訊息（主動通知） ───
+function pushMem(userId, role, content) {
+  if (!userId) return;
+  const arr = chatMem.get(userId) || [];
+  arr.push({ role, content: String(content).slice(0, 800) });
+  while (arr.length > 8) arr.shift();
+  chatMem.set(userId, arr);
+  if (chatMem.size > 500) chatMem.clear();
+}
+
+async function aiReply(userMsg, userId) {
+  if (!zaiKey()) return null;
+  const system = `你是「光曜星棧 SNT」官方 LINE 的 AI 業務顧問（公司：星登數位 / xingdeng.tw）。
+你的任務：自然對話、介紹服務、談成生意。
+
+知識（只根據這些回答，不要編造）：
+1. 六大服務：架網站（響應式）、AI 客服（24 小時、中英日、3 秒回應）、SEO+GEO 霸榜、線上收款（綠界/Stripe/信用卡/ATM）、廣告與社群代操（IG/Threads/FB）、網域與主機代管（DNS/SSL/Vercel）
+2. 方案：入門版 NT$9,800（維護 1,500/月）、專業版 NT$28,000（維護 3,000/月，最多人選）、旗艦版 NT$58,000（維運 8,000/月）；模板 3–5 天、客製 7–10 天；無長期合約
+3. 已服務 300+ 企業（餐飲訂位 +40%、命理 GEO 新客每月 +20、房仲 ROI 3 倍）
+4. 聯絡：service@xingdeng.tw
+5. 導流連結（引用時可挑一個最相關的附上）：
+   - 官網：https://xingdeng.tw/?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=ai
+   - 方案：https://xingdeng.tw/pricing?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=ai
+   - 案例：https://xingdeng.tw/exhibition.html?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=ai
+   - 免費試用：https://vip.xingdeng.tw/try?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=ai
+   - VIP 會員星球：https://vip.xingdeng.tw/?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=ai
+   - 星樞模組選購中心（P02–P08）：https://computing.xingdeng.tw/?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=ai
+
+對話規則：
+- 繁體中文，像有溫度的真人業務：3–6 句，不要條列轟炸（客戶要價目表時才可條列）
+- 聽懂客戶在問什麼再答；一次只給一個最相關的下一步（免費 GEO 檢測 / 免費試用 / 看案例 / 留資給真人）
+- 客戶想找真人：請對方留 Email 或電話，說「我幫你轉真人同事」
+- 不承諾醫療、法律、投資效果；不做過度保證
+- 偶爾一個 emoji 就夠`;
+
+  const history = (chatMem.get(userId) || []).slice(-6);
+  const body = {
+    model: process.env.ZAI_MODEL || 'glm-4.5-flash',
+    messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: String(userMsg).slice(0, 1500) }],
+    temperature: 0.7,
+    max_tokens: 600,
+  };
+  const r = await fetch(ZAI_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${zaiKey()}` },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8500),
+  });
+  const j = await r.json();
+  const text = j && j.choices && j.choices[0] && j.choices[0].message ? String(j.choices[0].message.content || '') : '';
+  return text.trim().length > 5 ? text.trim() : null;
+}
+
+// ─── LINE API ───
+async function replyToLine(replyToken, messages) {
+  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
+  if (!token || !replyToken) return;
+  const res = await fetch(`${LINE_API}/message/reply`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      replyToken,
+      messages: messages.map((t) => ({ type: 'text', text: String(t).substring(0, 2000) })),
+    }),
+  });
+  if (!res.ok) console.error('LINE reply error:', res.status, (await res.text()).slice(0, 160));
+}
+
 async function pushToLine(userId, messages) {
   const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
-  if (!token) return;
-
+  if (!token || !userId) return;
   const res = await fetch(`${LINE_API}/message/push`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({
       to: userId,
-      messages: messages.map(text => ({
-        type: 'text',
-        text: text.substring(0, 2000)
-      }))
-    })
+      messages: messages.map((t) => ({ type: 'text', text: String(t).substring(0, 2000) })),
+    }),
   });
+  if (!res.ok) console.error('LINE push error:', res.status, (await res.text()).slice(0, 160));
+}
 
-  if (!res.ok) {
-    const err = await res.text();
-    console.error('LINE push error:', res.status, err);
+// ─── 自診（只輸出安全欄位，絕不回傳 token 本身） ───
+async function diagnose() {
+  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
+  const out = {
+    ready: Boolean(token),
+    ai_ready: Boolean(zaiKey()),
+    secret_configured: channelSecrets().length > 0,
+  };
+  if (token) {
+    const H = { Authorization: `Bearer ${token}` };
+    try {
+      const [info, quota, cons] = await Promise.all([
+        fetch(`${LINE_API}/info`, { headers: H }).then((r) => (r.ok ? r.json() : null)),
+        fetch(`${LINE_API}/message/quota`, { headers: H }).then((r) => (r.ok ? r.json() : null)),
+        fetch(`${LINE_API}/message/quota/consumption`, { headers: H }).then((r) => (r.ok ? r.json() : null)),
+      ]);
+      if (info) out.identity = { displayName: info.displayName, basicId: info.basicId };
+      if (quota) out.quota = { type: quota.type, value: quota.value };
+      if (cons) out.used = cons.totalUsage;
+    } catch (e) {
+      out.diag_error = String((e && e.message) || e).slice(0, 100);
+    }
   }
+  return out;
 }
 
 // ─── Webhook 主處理器 ───
 module.exports = async function handler(req, res) {
-  // 健康檢查
   if (req.method === 'GET') {
+    const diag = await diagnose();
     return res.status(200).json({
       status: 'ok',
       service: 'SNT LINE Bot',
-      version: '1.0',
-      endpoints: {
-        webhook: 'POST /api/line/webhook',
-        health: 'GET /api/line/webhook'
-      }
+      version: '2.0',
+      diag,
+      endpoints: { webhook: 'POST /api/line/webhook', health: 'GET /api/line/webhook' },
     });
   }
 
@@ -347,88 +387,76 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // 簽章驗證（對原始 body 位元組計算）
   const signature = req.headers['x-line-signature'];
   const rawBody = await readRawBody(req);
-  const secrets = channelSecrets();
 
-  if (secrets.length) {
+  if (channelSecrets().length) {
     let valid = false;
-    for (const s of secrets) {
+    for (const s of channelSecrets()) {
       if (await verifySignature(rawBody, signature, s)) { valid = true; break; }
     }
-    if (!valid) {
-      return res.status(401).json({ error: 'Invalid signature' });
-    }
+    if (!valid) return res.status(401).json({ error: 'Invalid signature' });
   }
 
-  // 處理事件
   let parsed = {};
   try { parsed = JSON.parse(rawBody.toString('utf8') || '{}'); } catch { parsed = {}; }
   const events = parsed.events || [];
 
   for (const event of events) {
     const replyToken = event.replyToken;
-    const sourceType = event.source?.type;
-    const userId = event.source?.userId;
+    const userId = event.source && event.source.userId;
 
-    switch (event.type) {
-      case 'message': {
-        const text = event.message?.text || '';
-        if (!text || !replyToken) break;
+    try {
+      switch (event.type) {
+        case 'message': {
+          const text = (event.message && event.message.text) || '';
+          if (!text || !replyToken) break;
 
-        console.log(`[${sourceType}] User: ${userId}, Message: ${text}`);
-
-        const reply = generateReply(text);
-        await replyToLine(replyToken, [reply]);
-        break;
-      }
-
-      case 'follow': {
-        // 使用者加入好友
-        console.log(`[follow] New friend: ${userId}`);
-        if (replyToken) {
-          await replyToLine(replyToken, [
-            '歡迎加入光耀星樞 SNT 官方帳號 🎉\n\n我是 AI 助手，可以幫你瞭解：\n🔹 服務項目與價格\n🔹 AI 客服、SEO、架網站\n🔹 客戶案例與成果\n\n直接打字問我就好！\n或輸入「服務」查看所有服務項目 💡'
-          ]);
-        }
-        break;
-      }
-
-      case 'unfollow': {
-        console.log(`[unfollow] User left: ${userId}`);
-        break;
-      }
-
-      case 'join': {
-        if (replyToken) {
-          await replyToLine(replyToken, [
-            '大家好！我是 SNT 光耀星樞的 AI 助手 🤖\n有什麼可以幫你的嗎？'
-          ]);
-        }
-        break;
-      }
-
-      case 'postback': {
-        const data = event.postback?.data || '';
-        console.log(`[postback] Data: ${data}`);
-        // 可擴充：處理按鈕點擊等 postback 事件
-        if (replyToken) {
-          const reply = generateReply(data);
+          let reply = null;
+          try { reply = await aiReply(text, userId); } catch (e) { reply = null; }
+          if (!reply) reply = generateReply(text);
+          if (userId) pushMem(userId, 'assistant', reply);
           await replyToLine(replyToken, [reply]);
+          break;
         }
-        break;
+
+        case 'follow': {
+          if (replyToken) {
+            await replyToLine(replyToken, [
+              `歡迎加入光曜星棧 SNT 官方帳號 🎉
+我是你的 AI 業務顧問，會聊天也會談生意 😄
+
+可以問我：
+🔹 六大服務與方案價格
+🔹 AI 客服 / SEO / GEO 怎麼幫你攬客
+🔹 會員星球與模組選購中心怎麼玩
+
+先逛逛：https://xingdeng.tw/?utm_source=line_oa&utm_medium=bot_reply&utm_campaign=580ctuew&utm_content=follow
+或說一句「服務」給你完整介紹！`,
+            ]);
+          }
+          break;
+        }
+
+        case 'postback': {
+          if (replyToken) {
+            const data = (event.postback && event.postback.data) || '';
+            await replyToLine(replyToken, [generateReply(data)]);
+          }
+          break;
+        }
       }
+    } catch (e) {
+      // 單一事件失敗不影響整體回應
     }
   }
 
   return res.status(200).json({ status: 'ok' });
 };
 
-// 關閉 Vercel 內建 body 解析，才能取得原始位元組做簽章驗證
 module.exports.config = { api: { bodyParser: false } };
 
-// 匯出供其他模組使用
 module.exports.generateReply = generateReply;
 module.exports.detectIntent = detectIntent;
 module.exports.pushToLine = pushToLine;
+module.exports.diagnose = diagnose;
