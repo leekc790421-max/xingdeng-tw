@@ -30,8 +30,8 @@
       note: '從官網到 3D 展示，一條決策鏈',
       sites: [
         { key: 'main', name: '光曦星樞', desc: '企業 AI 數位總部', url: 'https://xingdeng.tw' },
-        { key: 'tower', name: '光曦星軌', desc: '架網懶人包 NT$1,980 起', url: 'https://tower.xingdeng.tw' },
-        { key: 'orbit', name: '光曦星環', desc: '3D 品牌展示館', url: 'https://orbit.xingdeng.tw' }
+        { key: 'tower', name: '光曦星閣', desc: '架網懶人包 NT$1,980 起', url: 'https://tower.xingdeng.tw' },
+        { key: 'orbit', name: '光曦星軌', desc: '3D 數位總部展示館', url: 'https://orbit.xingdeng.tw' }
       ]
     },
     {
@@ -39,7 +39,7 @@
       label: '中部精裝修木作',
       note: '台中・彰化・南投現場丈量',
       sites: [
-        { key: 'decoration', name: '光曦星閣', desc: '天花板・隔間・櫃體・木地板', url: 'https://decoration.xingdeng.tw' }
+        { key: 'decoration', name: '光曦星棧', desc: '中部裝修木作・天花板・隔間・櫃體・木地板', url: 'https://decoration.xingdeng.tw' }
       ]
     }
   ];
