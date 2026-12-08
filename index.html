@@ -142,8 +142,8 @@
             讓企業網站從展示工具，<br class="hidden md:block">升級為自動接待、解說、追蹤與轉換客戶的數位總部。
         </p>
         <div class="flex flex-wrap justify-center gap-4">
-            <a href="/contact" class="px-8 py-4 bg-white text-blue-700 font-bold rounded-xl hover:shadow-xl hover:scale-105 transition-all text-sm">立即預約顧問諮詢</a>
-            <a href="#lead-magnet" class="px-8 py-4 bg-white/10 border border-white/30 text-white font-bold rounded-xl hover:bg-white/20 transition-all text-sm">免費 AI 數位總部評估</a>
+            <a href="#lead-magnet" data-xd-r="xd_nav_assess" class="px-8 py-4 bg-white text-blue-700 font-bold rounded-xl hover:shadow-xl hover:scale-105 transition-all text-sm">免費 AI 數位總部評估</a>
+            <a href="/contact?offer=consult&amp;r=xd_nav_assess" class="text-sm font-semibold text-white/90 underline underline-offset-4 decoration-white/40 hover:text-white transition-all">立即預約顧問諮詢</a>
             <a href="#cases" class="px-8 py-4 bg-white/10 border border-white/30 text-white font-bold rounded-xl hover:bg-white/20 transition-all text-sm">查看實際案例</a>
         </div>
     </div>
@@ -332,7 +332,7 @@
 
     <!-- CTA #3: 成果區下方 -->
     <section class="text-center py-6">
-        <a href="/contact" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold rounded-xl hover:shadow-xl hover:scale-105 transition-all">
+        <a href="/contact?offer=consult&amp;r=xd_nav_assess" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold rounded-xl hover:shadow-xl hover:scale-105 transition-all">
             <i class="fa-solid fa-rocket"></i> 啟動數位總部計畫
         </a>
     </section>
@@ -575,7 +575,7 @@
     <div class="max-w-3xl mx-auto text-center">
         <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">準備好打造你的 AI 數位總部了嗎？</h2>
         <p class="text-gray-300 text-sm mb-8">預約顧問診斷，了解如何讓 AI 幫你 24 小時接待客戶、提升轉換率。</p>
-        <a href="/contact" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold rounded-xl hover:shadow-xl hover:scale-105 transition-all">
+        <a href="/contact?offer=consult&amp;r=xd_nav_assess" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold rounded-xl hover:shadow-xl hover:scale-105 transition-all">
             <i class="fa-solid fa-calendar-check"></i> 預約顧問診斷
         </a>
     </div>
@@ -703,7 +703,7 @@
 <div class="no-print fixed bottom-0 left-0 right-0 z-50 lg:hidden glass border-t border-gray-200 px-2 py-2 flex items-center justify-around" style="background:rgba(255,255,255,0.95)">
     <a href="https://line.me/R/ti/p/@580ctuew" target="_blank" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-gray-700"><i class="fa-brands fa-line text-lg"></i><span class="text-[10px]">LINE</span></a>
     <a href="mailto:service@xingdeng.tw" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-gray-700"><i class="fa-solid fa-envelope text-lg"></i><span class="text-[10px]">Email</span></a>
-    <a href="/contact" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-blue-600"><i class="fa-solid fa-calendar-check text-lg"></i><span class="text-[10px]">預約</span></a>
+    <a href="/contact?offer=consult&amp;r=xd_nav_assess" class="flex-1 flex flex-col items-center gap-0.5 py-1 text-blue-600"><i class="fa-solid fa-calendar-check text-lg"></i><span class="text-[10px]">預約</span></a>
 </div>
 <!-- placeholder：手機版底部固定列佔位（避免蓋住內容） -->
 <div class="no-print lg:hidden" style="height:56px" aria-hidden="true"></div>
@@ -719,6 +719,7 @@ async function submitLead(e) {
     var err = document.getElementById('leadErr');
     var el = function (n) { return f.elements.namedItem(n); };
     var val = function (n) { var e = el(n); return e && e.value ? e.value.trim() : ''; };
+    var xdf = (window.xdFunnel && window.xdFunnel.params) || {};
     var d = {
         name: val('name'),
         company: val('company'),
@@ -728,7 +729,17 @@ async function submitLead(e) {
         topic: 'AI 導入評估報告',
         site: 'xingdeng',
         page: location.pathname,
-        lang: 'zh-Hant'
+        lang: 'zh-Hant',
+        /* 客源引流口：沿用既有 /api/leads，加歸因欄位（不另開後端） */
+        r: (window.xdFunnel && window.xdFunnel.currentR()) || 'xd_nav_assess',
+        utm_source: xdf.utm_source || '',
+        utm_medium: xdf.utm_medium || '',
+        utm_campaign: xdf.utm_campaign || '',
+        utm_content: xdf.utm_content || '',
+        cta: '免費下載 AI 評估報告',
+        offer: 'assess',
+        contact_channel: 'form',
+        consent: false
     };
     err.classList.add('hidden');
     if (!d.name) { err.textContent = '請填一下怎麼稱呼你。'; err.classList.remove('hidden'); return false; }
@@ -750,6 +761,7 @@ async function submitLead(e) {
         document.getElementById('leadRef').textContent = j.ref || '—';
         f.classList.add('hidden');
         document.getElementById('leadSuccess').classList.remove('hidden');
+        try { window.xdFunnel && window.xdFunnel.lead({ r: d.r, cta: d.cta, offer: d.offer, contact_channel: 'form', consent: false }); } catch (e) {}
     } catch (ex) {
         err.textContent = (ex && ex.message) || '連線不穩，資料沒送出去。請直接加 LINE，或稍後再試。';
         err.classList.remove('hidden');
@@ -763,5 +775,5 @@ async function submitLead(e) {
 <script>window.SNT_SITE_ID="xingdeng";</script>
 <script src="/assets/snt-cdp.js" defer></script>
 <script src="/snt-family.js" defer></script>
-</body>
+<script src="/xd-funnel.js" defer></script><script src="/xd-ga4.js" defer></script></body>
 </html>

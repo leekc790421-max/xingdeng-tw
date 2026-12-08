@@ -59,6 +59,17 @@ module.exports = async function handler(req, res) {
     message: clip(b.message, 2000),
     page: clip(b.page || req.headers.referer, 300),
     lang: clip(b.lang, 12) || 'zh-Hant',
+    /* 客源引流口：歸因欄位直通上游（tower /api/leads 已同步接受這些欄位） */
+    r: clip(b.r, 60),
+    utm_source: clip(b.utm_source, 80),
+    utm_medium: clip(b.utm_medium, 80),
+    utm_campaign: clip(b.utm_campaign, 80),
+    utm_content: clip(b.utm_content, 80),
+    cta: clip(b.cta, 60),
+    offer: clip(b.offer, 40),
+    contact_channel: clip(b.contact_channel, 10),
+    consent: b.consent === true,
+    path: clip(b.path, 160),
     source: SITE,
     at: new Date().toISOString(),
   };
