@@ -17,7 +17,7 @@ A: A black-card metaphysics computing lounge (https://vip.xingdeng.tw): solar-ti
 Source: https://vip.xingdeng.tw · updated 2026-10-27
 
 **Q: Pricing (domestic track)?**
-A: Starter packs T1 NT$7,800 / T2 NT$13,900 / T3 NT$13,900 / T4 NT$36,900; subscriptions R1 NT$3,500/mo, R2 NT$9,800/mo, R3 from NT$300,000/project. Signed quotations govern.
+A: Starter packs T1 NT$7,800 / T2 NT$13,900 / T3 NT$24,800 / T4 NT$36,900; subscriptions R1 NT$3,500/mo, R2 NT$9,800/mo, R3 from NT$300,000/project. Signed quotations govern.
 Source: https://xingdeng.tw/pricing · updated 2026-10-27
 
 **Q: Pricing (international track)?**

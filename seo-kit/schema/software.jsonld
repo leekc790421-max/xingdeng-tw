@@ -23,19 +23,19 @@
  "offers": [
   {
    "@type": "Offer",
-   "price": "3000",
+   "price": "7800",
    "priceCurrency": "TWD",
    "name": "T1 Starter"
   },
   {
    "@type": "Offer",
-   "price": "6600",
+   "price": "13900",
    "priceCurrency": "TWD",
    "name": "T2 Shop"
   },
   {
    "@type": "Offer",
-   "price": "13900",
+   "price": "24800",
    "priceCurrency": "TWD",
    "name": "T3 Enterprise"
   },
