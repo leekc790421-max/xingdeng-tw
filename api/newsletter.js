@@ -97,13 +97,13 @@ ${displayName}，歡迎加入光耀星樞 SNT！
 🔥 熱門文章推薦
 ━━━━━━━━━━━━━━━━━━━━━
 1. 《2026 年 GEO 完全攻略：讓 ChatGPT 主動推薦你》
-   👉 https://xingdeng.tw/blog/geo-guide
+   👉 https://xingdeng.tw/services.html   （ZD-REV-10：原 /blog/geo-guide 死鏈改為真實服務頁）
 
 2. 《AI 客服實戰：如何減少 80% 人力成本》
-   👉 https://xingdeng.tw/blog/ai-customer-service
+   👉 https://xingdeng.tw/solutions.html   （ZD-REV-10：原 /blog/ai-customer-service 死鏈改為真實方案頁）
 
 3. 《從 0 到 1：企業 AI 自動化導入指南》
-   👉 https://xingdeng.tw/blog/ai-automation-guide
+   👉 https://xingdeng.tw/articles/index.html   （ZD-REV-10：原 /blog/ai-automation-guide 死鏈改為真實文章庫）
 
 ━━━━━━━━━━━━━━━━━━━━━
 💡 取消訂閱

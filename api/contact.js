@@ -175,7 +175,7 @@ ${formData.name} 您好，
    👉 https://xingdeng.tw/lab
 
 4. 免費進行 GEO 檢測，瞭解您的網站在 AI 搜尋中的表現
-   👉 https://xingdeng.tw/#geo-detector
+   👉 https://xingdeng.tw/contact.html   （原 #geo-detector 不存在錨點改聯繫表單・ZD-REV-10）
 
 ━━━━━━━━━━━━━━━━━━━━━
 💡 常見問題

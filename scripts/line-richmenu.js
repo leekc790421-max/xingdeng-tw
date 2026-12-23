@@ -35,7 +35,8 @@ const richMenu = {
     // 左下：免費健診
     {
       bounds: { x: 0, y: 843, width: 833, height: 843 },
-      action: { type: 'uri', label: '免費健診', uri: `${SITE}/ai-checkup.html` }
+      /* ZD-REV-10：原 ${SITE}/ai-checkup.html 死鏈 → 改聯繫表單 */
+      action: { type: 'uri', label: '免費健診', uri: `${SITE}/contact.html` }
     },
     // 中下：常見問題
     {
@@ -45,7 +46,8 @@ const richMenu = {
     // 右下：預約諮詢
     {
       bounds: { x: 1667, y: 843, width: 833, height: 843 },
-      action: { type: 'uri', label: '預約諮詢', uri: `${SITE}/booking.html` }
+      /* ZD-REV-10：原 ${SITE}/booking.html 死鏈 → 改聯繫表單 */
+      action: { type: 'uri', label: '預約諮詢', uri: `${SITE}/contact.html` }
     }
   ]
 };

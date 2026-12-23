@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>取消訂閱｜光曦星樞 SNT</title>
+<meta name="robots" content="noindex">
+<style>
+body{font-family:ui-sans-serif,system-ui,"Noto Sans TC",sans-serif;background:#F8FAFC;color:#1E293B;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:18px;max-width:560px;width:100%;padding:34px 30px;box-shadow:0 10px 40px #0000000a}
+h1{font-size:21px;margin:0 0 12px} p{font-size:14.5px;line-height:1.9;color:#475569;margin:10px 0}
+code{background:#F1F5F9;border-radius:6px;padding:2px 8px;font-size:13px;word-break:break-all}
+.btn{display:inline-block;background:#B4530A;color:#fff;border:0;border-radius:11px;padding:12px 22px;font-weight:800;font-size:14.5px;cursor:pointer;text-decoration:none;margin-top:14px}
+.sub{font-size:12.5px;color:#94A3B8;margin-top:20px} .ok{color:#059669;font-weight:800}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>取消訂閱電子報</h1>
+<p>您正在取消訂閱光曦星樞（SNT）的電子報。</p>
+<p>偵測到的訂閱信箱：<code id="em">（未帶入）</code></p>
+<p>點擊下方按鈕即可發送退訂請求（將開啟您的郵件軟體，主旨已填好）。我們會在 3 個工作天內完成退訂，您將不再收到行銷電子報；與訂單／會員相關的必要通知不受影響。</p>
+<a class="btn" id="btn" href="mailto:service@xingdeng.tw?subject=%E9%80%80%E8%A8%82%E9%9B%BB%E5%AD%90%E5%A0%B1&body=%E8%AB%8B%E5%B0%87%E6%AD%A4%E4%BF%A1%E7%AE%B1%E5%BE%9E%E9%9B%BB%E5%AD%90%E5%A0%B1%E5%90%8D%E5%96%AE%E7%A7%BB%E9%99%A4%EF%BC%9A">確認退訂</a>
+<p class="sub">※ 本頁為退訂落地頁（ZD-REV-10：歡迎信 /unsubscribe 死鏈修復）。若連結未自動帶入信箱，請在退訂信件內容中填寫您的訂閱信箱。<br>© 2026 光曦星樞 SNT・xingdeng.tw</p>
+</div>
+<script>
+(function(){try{var e=new URLSearchParams(location.search).get('email');if(e){document.getElementById('em').textContent=decodeURIComponent(e);document.getElementById('btn').href='mailto:service@xingdeng.tw?subject='+encodeURIComponent('退訂電子報')+'&body='+encodeURIComponent('請將此信箱從電子報名單移除：'+decodeURIComponent(e));}}catch(e){}})();
+</script>
+</body>
+</html>
