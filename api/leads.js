@@ -49,7 +49,15 @@ module.exports = async function handler(req, res) {
   }
 
   const payload = {
-    kind: 'lead',
+    /* 覆核 #2：kind 與訂單欄位原樣透傳——tower /api/order 的 syncLead 經由本轉送器入庫，
+       不得丟棄 oc/quote_id/amount/currency/product/order_status（否則 OC 入庫鏈預設斷鏈） */
+    kind: clip(b.kind, 40) || 'lead',
+    quote_id: clip(b.quote_id, 80),
+    oc: clip(b.oc, 20).toUpperCase(),
+    order_status: clip(b.order_status, 40),
+    amount: b.amount == null ? null : Number(b.amount),
+    currency: clip(b.currency, 8),
+    product: clip(b.product, 200),
     name,
     email,
     phone: clip(b.phone, 40),
