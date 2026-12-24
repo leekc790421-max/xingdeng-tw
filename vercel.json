@@ -171,6 +171,58 @@
       "destination": "https://tower.xingdeng.tw/showcase"
     },
     {
+      "source": "/showcase/:path*",
+      "destination": "https://tower.xingdeng.tw/showcase/:path*"
+    },
+    {
+      "source": "/verification",
+      "destination": "https://tower.xingdeng.tw/verification"
+    },
+    {
+      "source": "/compliance",
+      "destination": "https://tower.xingdeng.tw/compliance"
+    },
+    {
+      "source": "/checkout/:path*",
+      "destination": "https://tower.xingdeng.tw/checkout/:path*"
+    },
+    {
+      "source": "/demo/:path*",
+      "destination": "https://tower.xingdeng.tw/demo/:path*"
+    },
+    {
+      "source": "/departments/:path*",
+      "destination": "https://tower.xingdeng.tw/departments/:path*"
+    },
+    {
+      "source": "/diagnose/:path*",
+      "destination": "https://tower.xingdeng.tw/diagnose/:path*"
+    },
+    {
+      "source": "/about/:path*",
+      "destination": "https://tower.xingdeng.tw/about/:path*"
+    },
+    {
+      "source": "/reports/:path*",
+      "destination": "https://tower.xingdeng.tw/reports/:path*"
+    },
+    {
+      "source": "/legal/:path*",
+      "destination": "https://tower.xingdeng.tw/legal/:path*"
+    },
+    {
+      "source": "/orbit-tower/:path*",
+      "destination": "https://tower.xingdeng.tw/orbit-tower/:path*"
+    },
+    {
+      "source": "/quick/:path*",
+      "destination": "https://tower.xingdeng.tw/quick/:path*"
+    },
+    {
+      "source": "/studio/:path*",
+      "destination": "https://tower.xingdeng.tw/studio/:path*"
+    },
+    {
       "source": "/studio",
       "destination": "https://tower.xingdeng.tw/studio"
     },
