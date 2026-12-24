@@ -112,7 +112,75 @@
     },
     {
       "source": "/kits",
-      "destination": "/kits.html"
+      "destination": "https://tower.xingdeng.tw/kits"
+    },
+    {
+      "source": "/kits/:path*",
+      "destination": "https://tower.xingdeng.tw/kits/:path*"
+    },
+    {
+      "source": "/builder",
+      "destination": "https://tower.xingdeng.tw/builder"
+    },
+    {
+      "source": "/builder/:path*",
+      "destination": "https://tower.xingdeng.tw/builder/:path*"
+    },
+    {
+      "source": "/checkout",
+      "destination": "https://tower.xingdeng.tw/checkout"
+    },
+    {
+      "source": "/contracts/:path*",
+      "destination": "https://tower.xingdeng.tw/contracts/:path*"
+    },
+    {
+      "source": "/demo",
+      "destination": "https://tower.xingdeng.tw/demo"
+    },
+    {
+      "source": "/departments",
+      "destination": "https://tower.xingdeng.tw/departments"
+    },
+    {
+      "source": "/diagnose",
+      "destination": "https://tower.xingdeng.tw/diagnose"
+    },
+    {
+      "source": "/about",
+      "destination": "https://tower.xingdeng.tw/about"
+    },
+    {
+      "source": "/reports",
+      "destination": "https://tower.xingdeng.tw/reports"
+    },
+    {
+      "source": "/legal",
+      "destination": "https://tower.xingdeng.tw/legal"
+    },
+    {
+      "source": "/orbit-tower",
+      "destination": "https://tower.xingdeng.tw/orbit-tower"
+    },
+    {
+      "source": "/quick",
+      "destination": "https://tower.xingdeng.tw/quick"
+    },
+    {
+      "source": "/showcase",
+      "destination": "https://tower.xingdeng.tw/showcase"
+    },
+    {
+      "source": "/studio",
+      "destination": "https://tower.xingdeng.tw/studio"
+    },
+    {
+      "source": "/3d",
+      "destination": "https://orbit.xingdeng.tw/"
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "https://tower.xingdeng.tw/assets/:path*"
     }
   ],
   "redirects": [
