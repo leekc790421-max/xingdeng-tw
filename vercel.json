@@ -181,6 +181,10 @@
     {
       "source": "/assets/:path*",
       "destination": "https://tower.xingdeng.tw/assets/:path*"
+    },
+    {
+      "source": "/snt-track.js",
+      "destination": "https://tower.xingdeng.tw/snt-track.js"
     }
   ],
   "redirects": [
