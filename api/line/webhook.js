@@ -1,6 +1,11 @@
 /**
- * SNT 光曜星棧 — LINE 對話機器人 Webhook v2.0
+ * SNT 光曜星棧 — LINE 對話機器人 Webhook v2.1（P0 安全修復：Fail-Closed）
  * Vercel Serverless Function（xingdeng.tw/api/line/webhook）
+ *
+ * v2.1（2026-12-29）安全修復：
+ *   1. Fail-Closed：未設定任何 Channel Secret 時，一律拒絕（503），不再跳過驗章
+ *   2. verifySignature 對空 secret 一律回 false（不再 return true）
+ *   3. 缺簽章/錯簽章一律 401；正確簽章（_1/_2 輪替任一）才進入處理流程
  *
  * v2.0（2026-12-05）升級重點：
  *   1. Z.ai 自然對話：會聊天、會介紹、會談業務（有 ZAI_API_KEY 時自動啟用）
@@ -10,7 +15,7 @@
  *
  * 環境變數：
  *   LINE_CHANNEL_ACCESS_TOKEN  — Messaging API Channel Access Token（必填，回覆用）
- *   LINE_CHANNEL_SECRET        — Channel Secret（簽章驗證；支援 _1/_2 輪替）
+ *   LINE_CHANNEL_SECRET(_1/_2) — Channel Secret（簽章驗證；支援 _1/_2 輪替；缺少時本端點停擺）
  *   ZAI_API_KEY / Z_AI_API_KEY — Z.ai 金鑰（選填，開啟 AI 自然對話）
  */
 
@@ -187,7 +192,7 @@ const DEFAULT_REPLIES = [
 
 // ─── 簽章驗證 ───
 async function verifySignature(rawBody, signature, secret) {
-  if (!secret) return true;
+  if (!secret || !signature) return false; // fail-closed：無金鑰或無簽章一律拒絕
   const crypto = await import('crypto');
   const hash = crypto.createHmac('sha256', secret).update(rawBody).digest('base64');
   const a = Buffer.from(hash, 'utf8');
@@ -390,13 +395,18 @@ module.exports = async function handler(req, res) {
   const signature = req.headers['x-line-signature'];
   const rawBody = await readRawBody(req);
 
-  if (channelSecrets().length) {
-    let valid = false;
-    for (const s of channelSecrets()) {
-      if (await verifySignature(rawBody, signature, s)) { valid = true; break; }
-    }
-    if (!valid) return res.status(401).json({ error: 'Invalid signature' });
+  // P0 Fail-Closed：未設定任何 Channel Secret 屬於組態錯誤，一律拒絕服務
+  const secrets = channelSecrets();
+  if (!secrets.length) {
+    console.error('webhook_rejected: no LINE channel secret configured');
+    return res.status(503).json({ error: 'Webhook unavailable: channel secret not configured' });
   }
+
+  let valid = false;
+  for (const s of secrets) {
+    if (await verifySignature(rawBody, signature, s)) { valid = true; break; }
+  }
+  if (!valid) return res.status(401).json({ error: 'Invalid signature' });
 
   let parsed = {};
   try { parsed = JSON.parse(rawBody.toString('utf8') || '{}'); } catch { parsed = {}; }
