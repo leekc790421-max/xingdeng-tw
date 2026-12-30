@@ -31,10 +31,6 @@
       "destination": "/cookie.html"
     },
     {
-      "source": "/admin",
-      "destination": "/admin.html"
-    },
-    {
       "source": "/sdk-config",
       "destination": "/sdk-config.html"
     },
@@ -259,6 +255,11 @@
       "source": "/contracts",
       "destination": "https://tower.xingdeng.tw/contracts",
       "permanent": true
+    },
+    {
+      "source": "/admin",
+      "destination": "/api/admin/console",
+      "permanent": false
     }
   ],
   "headers": [
@@ -369,5 +370,10 @@
       "path": "/api/patrol",
       "schedule": "17 1 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "api/admin/[...path].js": {
+      "includeFiles": "api/admin/_*.html"
+    }
+  }
 }

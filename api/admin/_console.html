@@ -51,63 +51,8 @@
         .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(6,182,212,0.15); }
         .stat-card { transition: all 0.2s ease; }
     </style>
-<meta name="snt-i18n" content="v1"><link rel="alternate" hreflang="zh-Hant" href="https://xingdeng.tw/admin.html"><link rel="alternate" hreflang="zh-Hans" href="https://xingdeng.tw/admin.html?hl=zh-Hans"><link rel="alternate" hreflang="en" href="https://xingdeng.tw/admin.html?hl=en"><link rel="alternate" hreflang="ja" href="https://xingdeng.tw/admin.html?hl=ja"><link rel="alternate" hreflang="x-default" href="https://xingdeng.tw/admin.html"><script defer src="/snt-i18n-dict.js"></script><script defer src="/opencc-t2cn.js"></script><script defer src="/snt-i18n.js"></script></head>
+<meta name="snt-i18n" content="v1"><link rel="alternate" hreflang="zh-Hant" href="https://xingdeng.tw/admin"><link rel="alternate" hreflang="zh-Hans" href="https://xingdeng.tw/admin?hl=zh-Hans"><link rel="alternate" hreflang="en" href="https://xingdeng.tw/admin?hl=en"><link rel="alternate" hreflang="ja" href="https://xingdeng.tw/admin?hl=ja"><link rel="alternate" hreflang="x-default" href="https://xingdeng.tw/admin"><script defer src="/snt-i18n-dict.js"></script><script defer src="/opencc-t2cn.js"></script><script defer src="/snt-i18n.js"></script></head>
 <body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col antialiased">
-
-    <!-- Password Gate -->
-    <div id="passwordGate" class="fixed inset-0 z-[200] bg-gray-50 flex items-center justify-center p-4">
-        <div class="bg-white border border-gray-300 rounded-2xl p-8 max-w-sm w-full hud-border space-y-6">
-            <div class="text-center space-y-2">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-snt-600 via-cyan-500 to-amber-400 p-0.5 flex items-center justify-center">
-                    <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center font-black text-amber-400 font-mono text-2xl">SNT</div>
-                </div>
-                <h2 class="text-xl font-bold text-gray-900">管理者驗證</h2>
-                <p class="text-sm text-gray-500">請輸入管理者密碼以存取後台</p>
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label class="text-xs text-gray-500 font-mono mb-1 block">密碼</label>
-                    <input id="inputAdminPassword" type="password" placeholder="請輸入管理者密碼" class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-snt-500 focus:outline-none" onkeydown="if(event.key==='Enter')verifyPassword()">
-                </div>
-                <div id="passwordError" class="text-xs text-red-400 hidden">密碼錯誤，請重新輸入</div>
-                <button onclick="verifyPassword()" class="w-full bg-gradient-to-r from-snt-600 to-cyan-600 text-white font-semibold py-2.5 rounded-lg hover:from-snt-500 hover:to-cyan-500 transition">
-                    <i class="fa-solid fa-lock-open mr-2"></i>驗證並進入
-                </button>
-            </div>
-            <p class="text-[11px] text-gray-400 text-center font-mono">僅限授權管理者存取</p>
-        </div>
-    </div>
-
-    <!-- Login / Settings Overlay -->
-    <div id="loginOverlay" class="fixed inset-0 z-[100] bg-gray-50/95 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-white border border-gray-300 rounded-2xl p-8 max-w-md w-full hud-border space-y-6">
-            <div class="text-center space-y-2">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-snt-600 via-cyan-500 to-amber-400 p-0.5 flex items-center justify-center">
-                    <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center font-black text-amber-400 font-mono text-2xl">SNT</div>
-                </div>
-                <h2 class="text-xl font-bold text-gray-900">AI 管理後台</h2>
-                <p class="text-sm text-gray-500">Vercel & 網域智慧管理系統</p>
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label class="text-xs text-gray-500 font-mono mb-1 block">Vercel API Token</label>
-                    <input id="inputVercelToken" type="password" placeholder="vcp_xxxxx..." class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-snt-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="text-xs text-gray-500 font-mono mb-1 block">Gemini API Key</label>
-                    <input id="inputGeminiKey" type="password" placeholder="AIza..." class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-snt-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="text-xs text-gray-500 font-mono mb-1 block">Vercel Team ID (選填)</label>
-                    <input id="inputTeamId" type="text" placeholder="team_xxxxx (個人帳號留空)" class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-snt-500 focus:outline-none">
-                </div>
-                <button onclick="saveConfig()" class="w-full bg-gradient-to-r from-snt-600 to-cyan-600 text-white font-semibold py-2.5 rounded-lg hover:from-snt-500 hover:to-cyan-500 transition">
-                    <i class="fa-solid fa-right-to-bracket mr-2"></i>進入管理後台
-                </button>
-            </div>
-            <p class="text-[11px] text-gray-400 text-center font-mono">憑據僅存於本機 localStorage，不會上傳至任何伺服器</p>
-        </div>
-    </div>
 
     <!-- Header -->
     <div id="adminContent" class="hidden">
@@ -128,6 +73,9 @@
             <button onclick="refreshAll()" class="text-xs bg-gray-200 hover:bg-gray-900 hover:text-white text-gray-600 px-3 py-1.5 rounded-lg border border-gray-300 transition">
                 <i class="fa-solid fa-arrows-rotate mr-1"></i>重新整理
             </button>
+            <a href="https://snt-central-ops.xingdeng.tw/seo.html" target="_blank" rel="noopener" class="text-xs bg-gradient-to-r from-emerald-600 to-cyan-600 text-white px-3 py-1.5 rounded-lg transition whitespace-nowrap">
+                <i class="fa-solid fa-chart-line mr-1"></i>SEO 成長觀測
+            </a>
             <button onclick="logout()" class="text-xs bg-gray-200 hover:bg-red-900/50 text-gray-500 hover:text-red-300 px-3 py-1.5 rounded-lg border border-gray-300 transition">
                 <i class="fa-solid fa-right-from-bracket mr-1"></i>登出
             </button>
@@ -370,76 +318,30 @@
     </div> <!-- end adminContent -->
 
     <script>
-    // ── Password Gate ──
-    const ADMIN_PASSWORD_HASH = '700045Kc';
-    function verifyPassword() {
-        const input = document.getElementById('inputAdminPassword').value;
-        if (input === ADMIN_PASSWORD_HASH) {
-            sessionStorage.setItem('snt_admin_auth', '1');
-            document.getElementById('passwordGate').classList.add('hidden');
-            document.getElementById('loginOverlay').classList.remove('hidden');
-        } else {
-            document.getElementById('passwordError').classList.remove('hidden');
-            document.getElementById('inputAdminPassword').value = '';
-            document.getElementById('inputAdminPassword').focus();
-        }
-    }
-    function checkAuth() {
-        if (sessionStorage.getItem('snt_admin_auth') === '1') {
-            document.getElementById('passwordGate').classList.add('hidden');
-            document.getElementById('loginOverlay').classList.remove('hidden');
-        }
-    }
-
-    // ── Config ──
-    const VERCEL_API = 'https://api.vercel.com';
-    const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
-    let cfg = { vercelToken:'', geminiKey:'', teamId:'' };
+    // ── Config（P1-01 修復：前端不持有任何憑證；一律走伺服端代理）──
     let projectId = '';
     let logs = [];
+    let sessionActive = false;
 
     // ── Init ──
-    function init() {
-        checkAuth();
-        const saved = localStorage.getItem('snt_admin_cfg');
-        if (saved) {
-            cfg = JSON.parse(saved);
-            document.getElementById('inputVercelToken').value = cfg.vercelToken || '';
-            document.getElementById('inputGeminiKey').value = cfg.geminiKey || '';
-            document.getElementById('inputTeamId').value = cfg.teamId || '';
-            if (cfg.vercelToken) { hideLogin(); loadAll(); }
-        }
-    }
-
-    function saveConfig() {
-        cfg.vercelToken = document.getElementById('inputVercelToken').value.trim();
-        cfg.geminiKey = document.getElementById('inputGeminiKey').value.trim();
-        cfg.teamId = document.getElementById('inputTeamId').value.trim();
-        if (!cfg.vercelToken) { alert('請輸入 Vercel API Token'); return; }
-        localStorage.setItem('snt_admin_cfg', JSON.stringify(cfg));
-        addLog('info', '設定已儲存，正在連線...');
+    async function init() {
         hideLogin();
-        loadAll();
+        await loadAll();
     }
 
     function logout() {
-        localStorage.removeItem('snt_admin_cfg');
-        location.reload();
+        fetch('/api/admin/auth', { method: 'DELETE' }).catch(() => {}).finally(() => { location.href = '/api/admin/console'; });
     }
 
     function hideLogin() {
-        document.getElementById('loginOverlay').style.display = 'none';
         document.getElementById('adminContent').classList.remove('hidden');
     }
 
-    // ── Vercel API ──
+    // ── Vercel API（伺服端唯讀代理；Token 只存於 env VERCEL_TOKEN）──
     async function vercelApi(path) {
-        const headers = { 'Authorization': `Bearer ${cfg.vercelToken}` };
-        const teamParam = cfg.teamId ? `&teamId=${cfg.teamId}` : '';
-        const sep = path.includes('?') ? '&' : '?';
-        const url = `${VERCEL_API}${path}${sep}${teamParam}`;
-        const res = await fetch(url, { headers });
-        if (!res.ok) throw new Error(`Vercel API ${res.status}: ${await res.text()}`);
+        const res = await fetch(`/api/admin/vercel?path=${encodeURIComponent(path)}`);
+        if (res.status === 401 || res.status === 503) { location.href = '/api/admin/console'; throw new Error('session-expired'); }
+        if (!res.ok) throw new Error(`Admin Proxy ${res.status}`);
         return res.json();
     }
 
@@ -464,6 +366,7 @@
                 const domData = await vercelApi(`/v9/projects/${projectId}/domains`);
                 updateDomainList(domData.domains || []);
             }
+            sessionActive = true;
             setConnStatus('connected');
             addLog('info', '所有資料載入完成');
         } catch (e) {
@@ -626,7 +529,6 @@
 
     // ── Gemini AI ──
     async function callGemini(prompt) {
-        if (!cfg.geminiKey) return '請先在設定中輸入 Gemini API Key';
         try {
             const context = await gatherContext();
             const fullPrompt = `你是 SNT 光曦星樞的 AI 管理顧問，負責管理 xingdeng.tw 網站的 Vercel 部署與網域。
@@ -636,14 +538,16 @@ ${context}
 使用者問題：${prompt}
 
 請用繁體中文回答，簡潔具體，必要時提供操作建議。`;
-            const res = await fetch(`${GEMINI_API}?key=${cfg.geminiKey}`, {
+            const res = await fetch('/api/admin/gemini', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
+                body: JSON.stringify({ prompt: fullPrompt })
             });
+            if (res.status === 503) return 'Gemini 未設定（GEMINI_API_KEY 環境變數未設定）';
+            if (res.status === 401) { location.href = '/api/admin/console'; return '會話已過期，請重新登入'; }
             const data = await res.json();
-            if (data.error) return `API 錯誤: ${data.error.message}`;
-            return data.candidates?.[0]?.content?.parts?.[0]?.text || '無法取得回覆';
+            if (!data.ok) return `代理錯誤: ${data.error || 'unknown'}`;
+            return data.text || '無法取得回覆';
         } catch (e) { return `呼叫失敗: ${e.message}`; }
     }
 
@@ -812,7 +716,7 @@ ${context}
 
     // ── Auto-refresh every 30s ──
     setInterval(() => {
-        if (cfg.vercelToken && !document.getElementById('loginOverlay').style.display !== 'none') {
+        if (sessionActive) {
             loadAll();
             addLog('info', '自動重新整理 (30s)');
         }
