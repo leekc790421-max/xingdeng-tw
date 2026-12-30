@@ -15,7 +15,7 @@
   var COOKIE = 'snt.lang', STORE = 'snt.lang';
   var USD_TWD = Number(CFG.usdTwd) > 0 ? Number(CFG.usdTwd) : 32; // 錨定匯率：US$1 = NT$32
   var PARAM = 'hl';
-  var PARENT_DOMAIN = /\.xingdeng\.tw$/i;
+  var PARENT_DOMAIN = /(^|\.)xingdeng\.tw$/i;
 
   /* ---------- 語言判定 ---------- */
   function norm(v) {
