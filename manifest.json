@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "XDLS 星鼎音樂播放器",
+  "short_name": "XDLS 音樂",
+  "description": "Pixel 7 與 Surface Pro 5 共用的本機音樂 PWA：10 段 EQ、殘響、空間模擬、房間量測、外掛擴充。",
+  "lang": "zh-Hant",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050914",
+  "theme_color": "#050914",
+  "categories": ["music", "entertainment", "utilities"],
+  "launch_handler": { "client_mode": "focus-existing" },
+  "icons": [
+    { "src": "icon-64.png", "sizes": "64x64", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "播放器",
+      "short_name": "播放",
+      "url": "./?tab=list",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "音效調整",
+      "short_name": "音效",
+      "url": "./?tab=effects",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

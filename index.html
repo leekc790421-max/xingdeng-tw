@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XDLS 星鼎音樂播放器</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-64.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#050914">
+<meta name="description" content="XDLS 星鼎音樂播放器：本機音樂與影片 PWA，EQ、殘響、空間模擬與房間量測。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:radial-gradient(circle at 85% 0%,rgba(212,175,55,.35),transparent 34%),radial-gradient(circle at 0% 90%,rgba(30,111,217,.45),transparent 40%),var(--bg);color:var(--text);min-height:100vh}
+body[data-theme="xingding"]{--bg:#050914;--card:rgba(13,21,38,.92);--text:#f5e7c6;--muted:#b8c4d8;--accent:#d4af37;--accent2:#2f83e6;--line:#2a3a55;--btn:#16233c}
+body[data-theme="shuibo"]{--bg:#031826;--card:rgba(6,42,66,.94);--text:#e8f6ff;--muted:#a9cbe0;--accent:#57c7ff;--accent2:#d4af37;--line:#15506f;--btn:#0a3852}
+body[data-theme="sixiang"]{--bg:#101408;--card:rgba(28,34,18,.94);--text:#fff3d6;--muted:#cfd6b8;--accent:#e0b84f;--accent2:#d95f43;--line:#4a552e;--btn:#2a331d}
+body[data-theme="qingliang"]{color-scheme:light;--bg:#f4f1e8;--card:rgba(255,255,255,.96);--text:#232323;--muted:#666;--accent:#9a7418;--accent2:#1e6fd9;--line:#ddd3ba;--btn:#f7efda}
+header{max-width:1280px;margin:auto;padding:20px 18px 6px;display:flex;gap:16px;align-items:center}
+.logo{width:58px;height:58px;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-weight:800;flex:0 0 auto}
+h1{margin:0;font-size:clamp(24px,4vw,40px);letter-spacing:.04em}
+header p{margin:4px 0 0;color:var(--muted)}
+.brand-script{margin-left:auto;font-family:"Great Vibes","Segoe Script","Brush Script MT","Snell Roundhand",cursive;font-size:clamp(38px,6vw,62px);line-height:1;color:var(--accent);letter-spacing:.02em;transform:rotate(-2deg);text-shadow:0 2px 18px rgba(212,175,55,.35);white-space:nowrap;padding:6px 4px 12px}
+main{max-width:1280px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(340px,1.08fr) minmax(340px,.92fr);gap:16px}
+body.focus main{grid-template-columns:minmax(320px,760px);justify-content:center}
+body.focus .side{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+#cover{width:min(250px,68vw);aspect-ratio:1;margin:4px auto 14px;border:2px solid var(--accent);border-radius:50%;position:relative;background:radial-gradient(circle,transparent 52%,rgba(212,175,55,.16) 53%,transparent 62%),conic-gradient(from 20deg,rgba(212,175,55,.25),rgba(47,131,230,.25),rgba(212,175,55,.25))}
+#cover.playing{animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#cover span{position:absolute;width:54px;height:54px;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;font-size:26px;color:var(--accent);background:var(--card)}
+#cover span:nth-child(1){top:8px;left:50%;transform:translateX(-50%)}
+#cover span:nth-child(2){left:8px;top:50%;transform:translateY(-50%)}
+#cover span:nth-child(3){bottom:8px;left:50%;transform:translateX(-50%)}
+#cover span:nth-child(4){right:8px;top:50%;transform:translateY(-50%)}
+#cover b{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:var(--accent)}
+video{width:100%;max-height:46vh;background:#000;border-radius:16px}
+#mediaHost:empty{display:none}
+h2{margin:8px 0 2px;font-size:22px;word-break:break-word}
+.muted{color:var(--muted)}
+#viz{width:100%;height:110px;display:block;background:rgba(0,0,0,.16);border:1px solid var(--line);border-radius:14px}
+input[type="range"]{width:100%;accent-color:var(--accent);min-height:36px}
+input[type="text"],input[type="url"],select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--btn);color:var(--text);padding:10px 12px;font:inherit}
+button,.filebtn{min-height:48px;border:1px solid var(--line);border-radius:999px;background:var(--btn);color:var(--text);padding:10px 16px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.filebtn:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#171106;font-weight:800;border-color:var(--accent)}
+button.on{outline:2px solid var(--accent);color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.controls{display:grid;grid-template-columns:1fr 1.35fr 1fr 1fr 1fr;gap:10px;margin:10px 0}
+.time{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:10px;margin-top:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.tabpage{display:none}.tabpage.active{display:block}
+#playlist{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-height:58vh;overflow:auto}
+#playlist li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px}
+#playlist li.active{border-color:var(--accent)}
+#playlist .name{flex:1;text-align:left;border:0;background:transparent;border-radius:8px;justify-content:flex-start;word-break:break-word}
+.badge{font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.eq{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.eq label{display:grid;grid-template-columns:48px 1fr 34px;align-items:center;gap:6px;color:var(--muted)}
+.sliderline{display:grid;grid-template-columns:110px 1fr 52px;align-items:center;gap:8px;margin:6px 0}
+.check{display:flex;gap:10px;align-items:center;min-height:48px}
+.check input{width:24px;height:24px;accent-color:var(--accent)}
+footer{max-width:1280px;margin:auto;padding:0 18px 24px;color:var(--muted);font-size:14px}
+#installBar,#updateBar{max-width:1280px;margin:10px auto 0;padding:0 18px;display:none}
+#installBar .inner,#updateBar .inner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--accent);border-radius:16px;padding:10px 16px;flex-wrap:wrap}
+.plugin-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px}
+.plugin-item .desc{font-size:13px;color:var(--muted)}
+#pluginPanels{display:grid;gap:12px;margin-top:12px}
+.plugin-panel{border:1px dashed var(--line);border-radius:16px;padding:12px}
+.plugin-panel h4{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plugin-panel h4 button{min-height:36px;padding:4px 12px;font-size:13px}
+.progressbar{height:14px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.18)}
+.progressbar>div{height:100%;width:0;background:var(--accent);transition:width .2s}
+#lyricsBox{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px}
+#lyricsBox p{margin:6px 0;padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--muted)}
+#lyricsBox p.now{color:var(--accent);background:rgba(212,175,55,.12);font-weight:700}
+#outInfo{font-variant-numeric:tabular-nums}
+@media(max-width:840px){header{flex-wrap:wrap}.brand-script{font-size:42px;margin-left:auto}main{grid-template-columns:1fr;padding:12px}.controls{grid-template-columns:repeat(5,1fr)}.controls button{padding:8px 4px}.eq{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(4,1fr)}.tabs button{padding:8px 2px}}
+</style>
+</head>
+<body data-theme="xingding">
+<header>
+  <div class="logo">XDLS</div>
+  <div><h1>星鼎音樂播放器</h1><p>Pixel 7 與 Surface Pro 5 共用 PWA</p></div>
+  <div class="brand-script" aria-label="SNT Power Music">SNT Power Music</div>
+</header>
+<div id="installBar"><div class="inner"><span>把星鼎音樂播放器安裝到裝置上，離線也能開啟。</span><button id="installBtn" class="primary">安裝</button></div></div>
+<div id="updateBar" style="display:none"><div class="inner"><span>已取得新版本，重新整理後生效。</span><button id="updateBtn" class="primary">立即重新整理</button></div></div>
+<main>
+  <section class="card">
+    <div id="cover"><span>木</span><span>火</span><span>水</span><span>土</span><b>♪</b></div>
+    <video id="videoFx" playsinline crossorigin="anonymous" hidden></video>
+    <video id="videoDirect" playsinline hidden></video>
+    <div id="mediaHost" aria-live="off"></div>
+    <audio id="audioFx" crossorigin="anonymous"></audio>
+    <audio id="audioDirect"></audio>
+    <h2 id="title">尚未選歌</h2>
+    <p id="meta" class="muted">加入本機音樂、MP4，或貼上可直接播放的網址</p>
+    <canvas id="viz" width="720" height="140"></canvas>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放進度">
+    <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    <div class="controls">
+      <button id="prevBtn" title="上一首">⏮</button>
+      <button id="playBtn" class="primary" title="播放或暫停">▶</button>
+      <button id="nextBtn" title="下一首">⏭</button>
+      <button id="loopBtn" title="單曲循環">↻</button>
+      <button id="shuffleBtn" title="隨機播放">⇄</button>
+    </div>
+    <div class="row">
+      <label>音量<input id="volume" type="range" min="0" max="100" value="85"></label>
+      <label>速度<select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+    </div>
+    <div class="stack">
+      <label class="filebtn">加入本機音樂或 MP4<input id="fileInput" type="file" multiple hidden accept=".mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.mp4,.webm,.mov,audio/*,video/*"></label>
+      <div class="row"><input id="urlInput" type="url" placeholder="貼上 MP3、FLAC、MP4 等直接網址"><button id="urlBtn">加入網址</button></div>
+      <label class="check"><input id="urlFx" type="checkbox">網址嘗試套用音效，來源網站必須允許 CORS</label>
+      <div class="row"><input id="searchInput" type="text" placeholder="搜尋歌名或歌手"><button id="ytBtn">YouTube 搜尋</button><button id="scBtn">SoundCloud 搜尋</button></div>
+      <p class="muted">搜尋結果在原平台開啟。本 App 不繞過 DRM，也不抓取串流平台音檔。</p>
+    </div>
+  </section>
+
+  <section class="card side">
+    <nav class="tabs">
+      <button data-tab="list" class="on">歌單</button>
+      <button data-tab="effects">音效</button>
+      <button data-tab="panel">面板</button>
+      <button data-tab="plugin">外掛</button>
+    </nav>
+
+    <div id="tab-list" class="tabpage active">
+      <ul id="playlist"></ul>
+      <p id="emptyList" class="muted">歌單是空的，先加入檔案或網址。</p>
+      <p class="muted" style="font-size:13px">網址類型歌單會保存在本機 IndexedDB，下次開啟自動恢復；本機檔案因瀏覽器安全限制需重新選檔。</p>
+      <div class="row" style="margin-top:12px"><button id="clearBtn">清空歌單</button></div>
+    </div>
+
+    <div id="tab-effects" class="tabpage">
+      <div class="presets">
+        <button data-preset="flat">原音</button>
+        <button data-preset="spatial">空間模擬</button>
+        <button data-preset="vocal">人聲清晰</button>
+        <button data-preset="bass">低音</button>
+        <button data-preset="theater">劇院</button>
+        <button data-preset="night">夜間</button>
+      </div>
+      <div id="eq" class="eq"></div>
+      <div class="sliderline"><span>低頻增益</span><input id="bassRange" type="range" min="-12" max="12" value="0"><span id="bassVal">0 dB</span></div>
+      <div class="sliderline"><span>空間殘響</span><input id="reverbRange" type="range" min="0" max="80" value="0"><span id="reverbVal">0%</span></div>
+      <div class="sliderline"><span>聲源左右</span><input id="spatialX" type="range" min="-30" max="30" value="0"><span id="spatialXVal">0</span></div>
+      <div class="sliderline"><span>聲源前後</span><input id="spatialZ" type="range" min="-30" max="30" value="-10"><span id="spatialZVal">-1</span></div>
+      <label class="check"><input id="orbit" type="checkbox">聲源自動環繞移動，耳機效果較明顯</label>
+      <label class="check"><input id="comp" type="checkbox">動態壓縮，縮小大小聲差距</label>
+      <div class="row"><button id="roomBtn">麥克風房間量測 3 秒</button><button id="resetFxBtn">音效歸零</button></div>
+      <p id="roomStatus" class="muted">量測時請用喇叭播放，音量調低，麥克風不要貼近喇叭。這是近似 EQ 補償，不是 Dirac 或 Audyssey。</p>
+    </div>
+
+    <div id="tab-panel" class="tabpage">
+      <h3>面板主題</h3>
+      <div class="presets">
+        <button data-theme-btn="xingding">星鼎黑金</button>
+        <button data-theme-btn="shuibo">水波藍金</button>
+        <button data-theme-btn="sixiang">木火水土</button>
+        <button data-theme-btn="qingliang">清亮面板</button>
+      </div>
+      <h3>版面</h3>
+      <div class="row"><button id="standardBtn">標準雙欄</button><button id="focusBtn">專注播放</button><button id="bigBtn">大字切換</button></div>
+      <div class="sliderline"><span>字體大小</span><input id="fontRange" type="range" min="14" max="22" value="16"><span id="fontVal">16</span></div>
+      <h3>輸出資訊</h3>
+      <p id="outInfo" class="muted">尚未啟動音效鏈。瀏覽器輸出會經過系統混音與取樣率轉換，不是 bit-perfect。</p>
+      <p class="muted">Pixel 7 直式自動單欄，Surface Pro 5 橫式自動雙欄。鍵盤：空白鍵播放暫停，左右方向鍵快退快進。</p>
+    </div>
+
+    <div id="tab-plugin" class="tabpage">
+      <div class="stack">
+        <button id="exportWavBtn" class="primary">目前歌曲轉出 WAV</button>
+        <p class="muted">瀏覽器可解碼的格式（MP3、FLAC、M4A、OGG、WAV 等）可直接轉出 WAV；不支援的格式請改用 FFmpeg 外掛轉檔。</p>
+      </div>
+      <h3>內建外掛</h3>
+      <p class="muted" style="font-size:13px;margin:0 0 10px">外掛為點選「啟用」時才載入執行的 ES Module，全部來自本站同源檔案。每項標示來源與要求權限；面板可隨時收起（等同停用）。</p>
+      <div class="stack" id="builtinPlugins">
+        <div class="plugin-item"><div><b>HLS 串流播放</b><div class="desc">來源：plugins/hls-player.js（同源）＋ CDN hls.js。<br>權限：播放控制、歌單新增</div></div><button data-plugin="./plugins/hls-player.js">啟用</button></div>
+        <div class="plugin-item"><div><b>LRC 歌詞</b><div class="desc">來源：plugins/lyrics.js（同源，無外部依賴）。<br>權限：讀取你選擇的 LRC 檔、播放控制、顯示面板</div></div><button data-plugin="./plugins/lyrics.js">啟用</button></div>
+        <div class="plugin-item"><div><b>FFmpeg 轉檔</b><div class="desc">來源：plugins/ffmpeg-transcoder.js（同源）＋ FFmpeg.wasm 核心（CDN，按下轉檔才下載）。<br>權限：讀取你選擇的檔案、播放控制</div></div><button data-plugin="./plugins/ffmpeg-transcoder.js">啟用</button></div>
+        <div class="plugin-item"><div><b>YouTube 嵌入</b><div class="desc">來源：plugins/youtube-embed.js（同源）＋ 官方 IFrame API。<br>權限：顯示面板、開啟 YouTube</div></div><button data-plugin="./plugins/youtube-embed.js">啟用</button></div>
+      </div>
+      <h3 style="margin-top:16px">外部外掛</h3>
+      <div class="stack">
+        <input id="pluginUrl" type="url" placeholder="外部外掛載入已於本階段停用" disabled>
+        <button id="pluginBtn" disabled>載入外掛模組</button>
+        <p class="muted">外部外掛會在頁面內以完整權限執行，無法真正沙箱隔離。依安全規格，本階段僅開放上述內建（同源）外掛；外部載入功能將於具備隔離機制後再開放。</p>
+      </div>
+      <div id="pluginPanels"></div>
+    </div>
+  </section>
+</main>
+<footer>空間模擬是 Web Audio DSP 效果，不是 Dolby Atmos 解碼。無損藍牙、Wi-Fi 7、喇叭擺位校正由裝置與喇叭硬體決定，App 不能改寫傳輸編碼。</footer>
+<script>
+const $=id=>document.getElementById(id);
+const bands=[31,62,125,250,500,1000,2000,4000,8000,16000];
+let playlist=[],current=-1,currentMedia=null,shuffle=false,loop=false,orbitAngle=0,playToken=0;
+let ctx,inputGain,bassFilter,eqFilters=[],dryGain,wetGain,convolver,compressor,panner,master,limiter,analyser;
+const srcNodes=new Map();
+const mediaEls=[$("audioFx"),$("audioDirect"),$("videoFx"),$("videoDirect")];
+const trackChangeHandlers=[];
+let nextId=1;
+function fmt(s){if(!isFinite(s))return"0:00";s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+function ensureAudio(){
+  if(ctx){if(ctx.state==="suspended")ctx.resume();return ctx}
+  ctx=new(window.AudioContext||window.webkitAudioContext)();
+  inputGain=ctx.createGain();
+  bassFilter=ctx.createBiquadFilter();bassFilter.type="lowshelf";bassFilter.frequency.value=110;
+  eqFilters=bands.map(f=>{const n=ctx.createBiquadFilter();n.type="peaking";n.frequency.value=f;n.Q.value=1.05;n.gain.value=0;return n});
+  dryGain=ctx.createGain();wetGain=ctx.createGain();wetGain.gain.value=0;
+  convolver=ctx.createConvolver();convolver.buffer=makeImpulse(2.2,2.6);
+  compressor=ctx.createDynamicsCompressor();compressor.threshold.value=0;compressor.ratio.value=1;
+  panner=ctx.createPanner();panner.panningModel="HRTF";panner.distanceModel="inverse";panner.refDistance=1;
+  if(panner.positionX){panner.positionX.value=0;panner.positionY.value=0;panner.positionZ.value=-1}else panner.setPosition(0,0,-1);
+  master=ctx.createGain();analyser=ctx.createAnalyser();analyser.fftSize=2048;
+  let node=inputGain;node.connect(bassFilter);node=bassFilter;
+  eqFilters.forEach(n=>{node.connect(n);node=n});
+  node.connect(dryGain);dryGain.connect(compressor);
+  node.connect(convolver);convolver.connect(wetGain);wetGain.connect(compressor);
+  compressor.connect(panner);panner.connect(master);
+  /* P1-01：安全限制器，正常音量下透明，接近 0dBFS 時抑制削波 */
+  limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-1;limiter.knee.value=0;limiter.ratio.value=20;limiter.attack.value=.001;limiter.release.value=.1;
+  master.connect(limiter);limiter.connect(analyser);analyser.connect(ctx.destination);
+  ctx.createMediaElementSource($("audioFx")).connect(inputGain);
+  ctx.createMediaElementSource($("videoFx")).connect(inputGain);
+  applyAllFx();
+  updateOutInfo();
+  return ctx;
+}
+function sourceFor(el){
+  if(!srcNodes.has(el))srcNodes.set(el,ctx.createMediaElementSource(el));
+  srcNodes.get(el).connect(inputGain);
+  return srcNodes.get(el);
+}
+function makeImpulse(sec,decay){
+  const rate=ctx.sampleRate,len=rate*sec,buf=ctx.createBuffer(2,len,rate);
+  for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay)}
+  return buf;
+}
+function updateOutInfo(){
+  if(!ctx){$("outInfo").textContent="尚未啟動音效鏈。瀏覽器輸出會經過系統混音與取樣率轉換，不是 bit-perfect。";return}
+  const t=playlist[current];
+  const mode=t?(t.direct?"直通播放（未套用 DSP）":"DSP 音效鏈"):"DSP 音效鏈";
+  $("outInfo").textContent=`DSP 取樣率 ${ctx.sampleRate} Hz，輸出狀態：${mode}。瀏覽器會經系統混音與重取樣，非 bit-perfect。`;
+}
+function mediaFor(track){
+  if(track.el)return track.el;
+  if(track.type==="video")return track.direct?$("videoDirect"):$("videoFx");
+  return track.direct?$("audioDirect"):$("audioFx");
+}
+function hookMedia(m){
+  m.addEventListener("timeupdate",()=>{if(m!==currentMedia)return;$("cur").textContent=fmt(m.currentTime);if(isFinite(m.duration)&&m.duration>0)$("seek").value=Math.round(m.currentTime/m.duration*1000);updatePositionState()});
+  m.addEventListener("loadedmetadata",()=>{if(m===currentMedia){$("dur").textContent=fmt(m.duration);updatePositionState()}});
+  m.addEventListener("play",()=>{if(m===currentMedia){$("playBtn").textContent="❚❚";$("cover").classList.add("playing");const t=playlist[current];if(t)$("meta").textContent=t.direct?"直通播放：此來源未套用 DSP 音效":"DSP 音效鏈已啟用"}});
+  m.addEventListener("pause",()=>{if(m===currentMedia){$("playBtn").textContent="▶";$("cover").classList.remove("playing")}});
+  m.addEventListener("ended",()=>{if(m===currentMedia&&!loop)nextTrack(1)});
+  m.addEventListener("error",()=>{if(m!==currentMedia||current<0)return;const t=playlist[current];if(t&&!t.direct&&!t.el&&/^https?:/i.test(t.url)){t.direct=true;$("meta").textContent="音效模式失敗，已自動改直通播放";savePlaylistMeta();playTrack(current)}});
+}
+mediaEls.forEach(hookMedia);
+function updatePositionState(){
+  if(!currentMedia||!("mediaSession" in navigator)||!navigator.mediaSession.setPositionState||!isFinite(currentMedia.duration)||currentMedia.duration<=0)return;
+  try{navigator.mediaSession.setPositionState({duration:currentMedia.duration,playbackRate:currentMedia.playbackRate,position:currentMedia.currentTime})}catch(e){}
+}
+function renderList(){
+  const ul=$("playlist");ul.innerHTML="";
+  $("emptyList").style.display=playlist.length?"none":"block";
+  playlist.forEach((t,i)=>{
+    const li=document.createElement("li");if(i===current)li.className="active";
+    const b=document.createElement("button");b.className="name";b.textContent=(i+1)+". "+t.name;b.onclick=()=>playTrack(i);
+    const badge=document.createElement("span");badge.className="badge";badge.textContent=t.type==="video"?"影片":t.el?"串流":"音樂";
+    const del=document.createElement("button");del.textContent="刪";del.onclick=e=>{e.stopPropagation();removeTrack(i)};
+    li.append(b,badge,del);ul.appendChild(li);
+  });
+}
+function releaseTrack(t){ /* P0-03：釋放本機檔與轉出檔的 Object URL */
+  if(t&&t.url&&/^blob:/i.test(t.url)){try{URL.revokeObjectURL(t.url)}catch(e){}}
+}
+function removeTrack(i){
+  const t=playlist[i];
+  if(t&&t.file)URL.revokeObjectURL(t.url);
+  releaseTrack(t);
+  if(t&&t.el){t.el.pause();if(t.el.isConnected)t.el.remove()}
+  playlist.splice(i,1);
+  if(i===current){mediaEls.forEach(m=>m.pause());if(currentMedia&&currentMedia.isConnected&&currentMedia.parentElement===$("mediaHost"))currentMedia.remove();current=-1;currentMedia=null;$("title").textContent="尚未選歌";$("meta").textContent="加入本機音樂、MP4，或貼上可直接播放的網址"}
+  else if(i<current)current--;
+  renderList();savePlaylistMeta();updateOutInfo();
+}
+async function playTrack(i){
+  if(!playlist[i])return;
+  const token=++playToken;
+  current=i;const track=playlist[i];
+  /* P0-03：暫停所有其他媒體（含外掛自帶元素），避免同時出聲 */
+  document.querySelectorAll("#mediaHost video,#mediaHost audio").forEach(m=>{if(m!==track.el)m.pause()});
+  mediaEls.forEach(m=>{if(m!==mediaFor(track))m.pause()});
+  currentMedia=mediaFor(track);
+  if(track.el){
+    if(!track.el.isConnected)$("mediaHost").appendChild(track.el);
+    if(!track.direct)ensureAudio(),sourceFor(track.el);
+    $("videoFx").hidden=true;$("videoDirect").hidden=true;track.el.hidden=track.type!=="video";
+  }else{
+    if(!track.direct)ensureAudio();
+    if(currentMedia.src!==track.url)currentMedia.src=track.url;
+    $("videoFx").hidden=currentMedia!==$("videoFx");
+    $("videoDirect").hidden=currentMedia!==$("videoDirect");
+  }
+  currentMedia.volume=$("volume").value/100;
+  currentMedia.playbackRate=Number($("speed").value);
+  currentMedia.loop=loop;
+  $("cover").style.display=track.type==="video"?"none":"block";
+  $("title").textContent=track.name;
+  $("meta").textContent=track.direct?"直通播放：此來源未套用 DSP 音效":"DSP 音效鏈已啟用";
+  renderList();updateMediaSession(track);updateOutInfo();
+  trackChangeHandlers.forEach(h=>{try{h({name:track.name,type:track.type,direct:!!track.direct,index:i})}catch(e){}});
+  const me=currentMedia;
+  try{await me.play()}catch(e){if(me===currentMedia&&token===playToken)$("meta").textContent="播放失敗，可能是格式編碼不支援，或網址不允許跨站播放"}
+  if(token!==playToken&&me.paused===false&&me!==currentMedia)me.pause();
+}
+function togglePlay(){
+  if(current<0){if(playlist.length)playTrack(0);return}
+  if(!currentMedia)return;
+  if(currentMedia.paused){if(!playlist[current].direct)ensureAudio();currentMedia.play()}else currentMedia.pause();
+}
+function nextTrack(step=1){
+  if(!playlist.length)return;
+  let n;
+  if(shuffle&&playlist.length>1){do{n=Math.floor(Math.random()*playlist.length)}while(n===current)}
+  else n=(current+step+playlist.length)%playlist.length;
+  playTrack(n);
+}
+function addFiles(files){
+  const start=playlist.length;
+  [...files].forEach(file=>{
+    const isVideo=file.type.startsWith("video")||/\.(mp4|webm|mov)$/i.test(file.name);
+    playlist.push({id:nextId++,name:file.name,url:URL.createObjectURL(file),type:isVideo?"video":"audio",direct:false,file});
+  });
+  renderList();
+  if(start===0&&playlist.length)playTrack(0);
+}
+function addUrl(){
+  const url=$("urlInput").value.trim();if(!url)return;
+  let name="網址媒體";
+  try{name=decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).pop()||name)}catch(e){notify("網址格式不正確");return}
+  const isVideo=/\.(mp4|webm|mov)(\?|#|$)/i.test(url);
+  playlist.push({id:nextId++,name,url,type:isVideo?"video":"audio",direct:!$("urlFx").checked,persist:/^https?:/i.test(url)});
+  $("urlInput").value="";renderList();savePlaylistMeta();
+  if(playlist.length===1)playTrack(0);
+}
+function notify(msg){
+  const el=$("meta");const old=el.textContent;el.textContent=msg;
+  clearTimeout(notify._t);notify._t=setTimeout(()=>{if(el.textContent===msg)el.textContent=old},4000);
+}
+function updateMediaSession(track){
+  if(!("mediaSession" in navigator))return;
+  navigator.mediaSession.metadata=new MediaMetadata({title:track.name,artist:"XDLS 星鼎音樂",artwork:[{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});
+  navigator.mediaSession.setActionHandler("play",togglePlay);
+  navigator.mediaSession.setActionHandler("pause",togglePlay);
+  navigator.mediaSession.setActionHandler("nexttrack",()=>nextTrack(1));
+  navigator.mediaSession.setActionHandler("previoustrack",()=>nextTrack(-1));
+  navigator.mediaSession.setActionHandler("stop",()=>{if(currentMedia)currentMedia.pause()});
+  try{navigator.mediaSession.setActionHandler("seekto",d=>{if(currentMedia&&isFinite(currentMedia.duration))currentMedia.currentTime=clamp(d.seekTime||0,0,currentMedia.duration)})}catch(e){}
+}
+$("fileInput").addEventListener("change",e=>addFiles(e.target.files));
+document.addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+$("urlBtn").onclick=addUrl;
+$("urlInput").addEventListener("keydown",e=>{if(e.key==="Enter")addUrl()});
+$("ytBtn").onclick=()=>{const q=$("searchInput").value.trim();if(q)window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q),"_blank")};
+$("scBtn").onclick=()=>{const q=$("searchInput").value.trim();if(q)window.open("https://soundcloud.com/search?q="+encodeURIComponent(q),"_blank")};
+$("playBtn").onclick=togglePlay;
+$("nextBtn").onclick=()=>nextTrack(1);
+$("prevBtn").onclick=()=>nextTrack(-1);
+$("loopBtn").onclick=e=>{loop=!loop;e.currentTarget.classList.toggle("on",loop);mediaEls.forEach(m=>m.loop=loop);saveSettings()};
+$("shuffleBtn").onclick=e=>{shuffle=!shuffle;e.currentTarget.classList.toggle("on",shuffle);saveSettings()};
+$("seek").addEventListener("input",e=>{if(currentMedia&&isFinite(currentMedia.duration))currentMedia.currentTime=e.target.value/1000*currentMedia.duration});
+$("volume").addEventListener("input",e=>{mediaEls.forEach(m=>m.volume=e.target.value/100);if(currentMedia&&currentMedia.parentElement===$("mediaHost"))currentMedia.volume=e.target.value/100;saveSettings()});
+$("speed").addEventListener("change",e=>{mediaEls.forEach(m=>m.playbackRate=Number(e.target.value));if(currentMedia&&currentMedia.parentElement===$("mediaHost"))currentMedia.playbackRate=Number(e.target.value);saveSettings()});
+$("clearBtn").onclick=()=>{
+  playlist.forEach(t=>{if(t.file)URL.revokeObjectURL(t.url);releaseTrack(t);if(t.el){t.el.pause();if(t.el.isConnected)t.el.remove()}});
+  playlist=[];current=-1;currentMedia=null;
+  mediaEls.forEach(m=>{m.pause();m.removeAttribute("src");m.load()});
+  $("title").textContent="尚未選歌";$("meta").textContent="加入本機音樂、MP4，或貼上可直接播放的網址";
+  $("cur").textContent="0:00";$("dur").textContent="0:00";$("seek").value=0;
+  renderList();savePlaylistMeta();
+};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tabpage").forEach(p=>p.classList.toggle("active",p.id==="tab-"+b.dataset.tab));
+});
+const eqBox=$("eq"),eqSliders=[];
+bands.forEach((f,i)=>{
+  const label=document.createElement("label");
+  label.innerHTML="<span>"+(f>=1000?(f/1000)+"k":f)+"Hz</span>";
+  const s=document.createElement("input");s.type="range";s.min=-12;s.max=12;s.step=.5;s.value=0;
+  const v=document.createElement("span");v.textContent="0";
+  s.oninput=()=>{v.textContent=s.value;ensureAudio();eqFilters[i].gain.setTargetAtTime(Number(s.value),ctx.currentTime,.03);saveSettings()};
+  label.append(s,v);eqBox.appendChild(label);eqSliders.push(s);
+});
+function setEq(values){values.forEach((v,i)=>{eqSliders[i].value=v;eqSliders[i].dispatchEvent(new Event("input"))});saveSettings()}
+function applyAllFx(){
+  if(!ctx)return;
+  const t=ctx.currentTime,TC=.03; /* P1-01：參數平滑切換，避免爆音 */
+  eqSliders.forEach((s,i)=>eqFilters[i].gain.setTargetAtTime(Number(s.value),t,TC));
+  bassFilter.gain.setTargetAtTime(Number($("bassRange").value),t,TC);
+  wetGain.gain.setTargetAtTime(Number($("reverbRange").value)/100*.7,t,TC);
+  dryGain.gain.setTargetAtTime(1-Number($("reverbRange").value)/100*.25,t,TC);
+  const x=Number($("spatialX").value)/10,z=Number($("spatialZ").value)/10;
+  if(panner.positionX){panner.positionX.value=x;panner.positionZ.value=z}else panner.setPosition(x,0,z);
+  compressor.threshold.setTargetAtTime($("comp").checked?-24:0,t,TC);
+  compressor.ratio.setTargetAtTime($("comp").checked?8:1,t,TC);
+}
+function refreshSliderLabels(){
+  $("bassVal").textContent=$("bassRange").value+" dB";
+  $("reverbVal").textContent=$("reverbRange").value+"%";
+  $("spatialXVal").textContent=Number($("spatialX").value)/10;
+  $("spatialZVal").textContent=Number($("spatialZ").value)/10;
+}
+["bassRange","reverbRange","spatialX","spatialZ"].forEach(id=>$(id).addEventListener("input",()=>{ensureAudio();applyAllFx();refreshSliderLabels();saveSettings()}));
+$("comp").onchange=()=>{ensureAudio();applyAllFx();saveSettings()};
+$("orbit").onchange=saveSettings;
+const presets={
+  flat:{eq:[0,0,0,0,0,0,0,0,0,0],bass:0,reverb:0,orbit:false,comp:false},
+  spatial:{eq:[3,2,1,0,-1,0,1,2,3,4],bass:2,reverb:35,orbit:true,comp:false},
+  vocal:{eq:[-2,-1,0,1,3,4,3,2,1,0],bass:-1,reverb:8,orbit:false,comp:true},
+  bass:{eq:[6,5,4,2,0,0,0,0,0,0],bass:8,reverb:5,orbit:false,comp:true},
+  theater:{eq:[4,3,2,0,-1,0,1,2,3,3],bass:4,reverb:50,orbit:true,comp:true},
+  night:{eq:[2,1,0,0,1,2,2,1,0,-1],bass:0,reverb:10,orbit:false,comp:true}
+};
+function applyPreset(name){
+  const p=presets[name];if(!p)return;ensureAudio();
+  $("bassRange").value=p.bass;$("reverbRange").value=p.reverb;
+  $("orbit").checked=p.orbit;$("comp").checked=p.comp;
+  setEq(p.eq);applyAllFx();refreshSliderLabels();saveSettings();
+}
+document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
+$("resetFxBtn").onclick=()=>applyPreset("flat");
+function pinkNoiseBuffer(sec){
+  const len=ctx.sampleRate*sec,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  let b0=0,b1=0,b2=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.997*b0+.029*w;b1=.985*b1+.032*w;b2=.95*b2+.048*w;d[i]=(b0+b1+b2+w*.05)*3}
+  return buf;
+}
+/* P0-04 房間量測：可取消；成功、失敗、取消皆停止測試音、關閉麥克風、清除計時器 */
+let roomState=null;
+function roomCleanup(){
+  if(!roomState)return;
+  try{clearInterval(roomState.timer)}catch(e){}
+  try{roomState.noise.stop()}catch(e){}
+  try{roomState.ng.disconnect()}catch(e){}
+  try{roomState.mic.disconnect()}catch(e){}
+  try{roomState.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  roomState=null;
+  $("roomBtn").textContent="麥克風房間量測 3 秒";$("roomBtn").disabled=false;
+}
+$("roomBtn").onclick=async()=>{
+  if(roomState){roomState.cancelled=true;roomCleanup();$("roomStatus").textContent="已取消量測，未套用任何補償。";return}
+  if(!confirm("將用喇叭播放低音量測試噪音 3 秒，並使用麥克風量測。請先調低音量；若戴著耳機請先取下，喇叭量測不可用耳機。"))return;
+  try{
+    ensureAudio();
+    const before=eqSliders.map(s=>Number(s.value));
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const mic=ctx.createMediaStreamSource(stream);
+    const ma=ctx.createAnalyser();ma.fftSize=8192;mic.connect(ma);
+    const noise=ctx.createBufferSource();noise.buffer=pinkNoiseBuffer(2);noise.loop=true;
+    const ng=ctx.createGain();ng.gain.value=.035;noise.connect(ng);ng.connect(ctx.destination);noise.start();
+    roomState={stream,mic,ng,noise,timer:null,cancelled:false};
+    const st=roomState; /* 局部參照：取消後 roomState 已清空，不可再直接存取 */
+    $("roomBtn").textContent="取消量測";$("roomBtn").disabled=false;
+    $("roomStatus").textContent="量測中，請保持安靜 3 秒（期間可按「取消量測」中止）";
+    const sums=new Array(bands.length).fill(0);let frames=0;
+    const data=new Float32Array(ma.frequencyBinCount);
+    st.timer=setInterval(()=>{
+      ma.getFloatFrequencyData(data);frames++;
+      bands.forEach((f,i)=>{
+        const lo=Math.max(1,Math.floor(f*.7*ma.fftSize/ctx.sampleRate));
+        const hi=Math.min(data.length-1,Math.ceil(f*1.4*ma.fftSize/ctx.sampleRate));
+        let s=0,c=0;for(let k=lo;k<=hi;k++){if(isFinite(data[k])){s+=data[k];c++}}
+        sums[i]+=c?s/c:-100;
+      });
+    },100);
+    for(let w=0;w<30&&!st.cancelled;w++)await new Promise(r=>setTimeout(r,100));
+    if(st.cancelled)return; /* 取消：清理已由按鈕處理器完成，不套用補償 */
+    roomCleanup();
+    if(frames<10){$("roomStatus").textContent="量測取樣不足，已中止且未套用補償，請再試一次。";return}
+    const avg=sums.map(v=>v/Math.max(1,frames));
+    const mean=avg.reduce((a,b)=>a+b,0)/avg.length;
+    const corr=avg.map(v=>clamp((mean-v)*.55,-6,6));
+    setEq(corr);
+    $("roomStatus").textContent="量測完成。量測前："+before.map(v=>v.toFixed(1)).join("/")+" dB，補償後："+corr.map(v=>v.toFixed(1)).join("/")+" dB（限制 ±6 dB）。手機與筆電麥克風未經校正，僅為近似補償，可用「音效歸零」還原。";
+  }catch(e){
+    roomCleanup();
+    $("roomStatus").textContent="量測失敗或已取消，請確認麥克風權限與喇叭輸出。錄音只在本機處理，不會上傳。";
+  }
+};
+function bufferToWav(buffer){
+  const ch=Math.min(2,buffer.numberOfChannels),rate=buffer.sampleRate,len=buffer.length*ch*2+44;
+  const ab=new ArrayBuffer(len),v=new DataView(ab);let p=0;
+  const ws=s=>{for(let i=0;i<s.length;i++)v.setUint8(p++,s.charCodeAt(i))};
+  ws("RIFF");v.setUint32(p,len-8,true);p+=4;ws("WAVEfmt ");v.setUint32(p,16,true);p+=4;
+  v.setUint16(p,1,true);p+=2;v.setUint16(p,ch,true);p+=2;v.setUint32(p,rate,true);p+=4;
+  v.setUint32(p,rate*ch*2,true);p+=4;v.setUint16(p,ch*2,true);p+=2;v.setUint16(p,16,true);p+=2;
+  ws("data");v.setUint32(p,len-p-4,true);p+=4;
+  const chans=[];for(let c=0;c<ch;c++)chans.push(buffer.getChannelData(c));
+  for(let i=0;i<buffer.length;i++)for(let c=0;c<ch;c++){const s=clamp(chans[c][i],-1,1);v.setInt16(p,s<0?s*32768:s*32767,true);p+=2}
+  return new Blob([ab],{type:"audio/wav"});
+}
+$("exportWavBtn").onclick=exportWav;
+async function exportWav(){
+  const t=playlist[current];
+  if(!t){notify("請先選一首歌");return}
+  if(t.el){notify("串流外掛曲目不支援直接轉出，請改用 FFmpeg 外掛處理來源檔案");return}
+  let raw=null;
+  if(t.file)raw=await t.file.arrayBuffer();
+  else if(t.url){try{const r=await fetch(t.url);if(!r.ok)throw 0;raw=await r.arrayBuffer()}catch(e){notify("此網址無法讀取（跨站網址需允許 CORS），無法轉出");return}}
+  else{notify("此類型不支援轉出");return}
+  try{
+    ensureAudio();
+    const decoded=await ctx.decodeAudioData(raw.slice(0));
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(bufferToWav(decoded));
+    a.download=t.name.replace(/\.[^.]+$/,"")+".wav";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    notify("已轉出 WAV："+a.download);
+  }catch(e){notify("此格式瀏覽器無法直接解碼，請改用 FFmpeg 外掛轉檔")}
+}
+window.XDLS_API={
+  version:"1.0.0",
+  addUrl:(url,name)=>{playlist.push({id:nextId++,name:name||url,url,type:/\.(mp4|webm|mov)(\?|#|$)/i.test(url)?"video":"audio",direct:true,persist:/^https?:/i.test(url)});renderList();savePlaylistMeta()},
+  addCustomTrack:opt=>{ // {name, type:"audio"|"video", el:<HTMLMediaElement>, direct:boolean, url?:string}
+    if(!opt||!opt.el||!(opt.el instanceof HTMLMediaElement))throw new Error("addCustomTrack 需要 el 為媒體元素");
+    const t={id:nextId++,name:opt.name||"串流媒體",url:opt.url||opt.el.src||"",type:opt.type==="video"?"video":"audio",direct:!!opt.direct,el:opt.el,custom:true};
+    hookMedia(opt.el);playlist.push(t);renderList();savePlaylistMeta();return t.id},
+  removeTracksByEl:el=>{const idx=[];playlist.forEach((t,i)=>{if(t.el===el)idx.push(i)});for(let i=idx.length-1;i>=0;i--)removeTrack(idx[i])},
+  play:togglePlay,
+  pause:()=>{if(currentMedia)currentMedia.pause()},
+  next:()=>nextTrack(1),
+  prev:()=>nextTrack(-1),
+  getPlaylist:()=>playlist.map(t=>({name:t.name,type:t.type,direct:!!t.direct})),
+  getCurrentTrack:()=>{const t=playlist[current];return t?{name:t.name,type:t.type,direct:!!t.direct,index:current}:null},
+  onTrackChange:h=>{if(typeof h==="function"){trackChangeHandlers.push(h);return()=>{const i=trackChangeHandlers.indexOf(h);if(i>=0)trackChangeHandlers.splice(i,1)}}},
+  seek:t=>{if(currentMedia&&isFinite(currentMedia.duration))currentMedia.currentTime=clamp(t,0,currentMedia.duration)},
+  getTime:()=>currentMedia?currentMedia.currentTime:0,
+  getDuration:()=>currentMedia&&isFinite(currentMedia.duration)?currentMedia.duration:0,
+  setPreset:applyPreset,
+  setEq:vals=>{if(Array.isArray(vals)&&vals.length===bands.length)setEq(vals.map(Number))},
+  setTheme:name=>{if(presets[name]||document.body.dataset[name]!==undefined||["xingding","shuibo","sixiang","qingliang"].includes(name)){document.body.dataset.theme=name;saveSettings()}},
+  notify,
+  mountPanel:(el,opt={})=>{ // 把外掛面板掛到外掛頁；opt:{title, onClose(panelRoot)}
+    const wrap=document.createElement("div");wrap.className="plugin-panel";
+    const h=document.createElement("h4");
+    const t=document.createElement("span");t.textContent=opt.title||"外掛面板";
+    const close=document.createElement("button");close.textContent="收起面板";
+    h.append(t,close);wrap.append(h,el);
+    $("pluginPanels").appendChild(wrap);
+    if(window.__loadingPluginUrl){pluginPanelMap.set(wrap,window.__loadingPluginUrl)}
+    close.onclick=()=>{
+      const url=pluginPanelMap.get(wrap);
+      if(typeof opt.onClose==="function")try{opt.onClose(wrap)}catch(e){}
+      if(url){
+        loadedPlugins.delete(url); /* 收起面板＝停用，可重新啟用 */
+        const b=document.querySelector('[data-plugin="'+url+'"]');
+        if(b){b.textContent="啟用";b.classList.remove("on")}
+      }
+      pluginPanelMap.delete(wrap);
+      wrap.remove();
+    };
+    return wrap}
+};
+const loadedPlugins=new Map();
+const pluginPanelMap=new Map();
+async function loadPlugin(url,desc){
+  if(loadedPlugins.has(url)){notify("此外掛已啟用");return true}
+  try{
+    const mod=await import(url+"?v="+Date.now());
+    const plugin=mod.default||mod;
+    window.__loadingPluginUrl=url;
+    if(plugin.init)await plugin.init(window.XDLS_API);
+    window.__loadingPluginUrl=null;
+    loadedPlugins.set(url,plugin);
+    notify("已啟用外掛："+(plugin.name||desc||url));
+    return true;
+  }catch(e){window.__loadingPluginUrl=null;notify("外掛載入失敗："+(e&&e.message?e.message:"模組格式、CORS 或網址錯誤"));return false}
+}
+document.querySelectorAll("#builtinPlugins [data-plugin]").forEach(b=>b.onclick=async()=>{
+  const item=b.closest(".plugin-item");
+  const name=item.querySelector("b").textContent;
+  if(loadedPlugins.has(b.dataset.plugin)){notify("此外掛已啟用");return}
+  b.textContent="啟用中…";b.disabled=true;
+  const ok=await loadPlugin(b.dataset.plugin,name);
+  b.textContent=ok?"已啟用":"啟用";
+  b.classList.toggle("on",ok);
+  b.disabled=false;
+});
+$("pluginBtn").onclick=()=>{notify("第一階段僅開放內建外掛，外部載入已停用")};
+document.querySelectorAll("[data-theme-btn]").forEach(b=>b.onclick=()=>{document.body.dataset.theme=b.dataset.themeBtn;saveSettings()});
+$("standardBtn").onclick=()=>{document.body.classList.remove("focus");saveSettings()};
+$("focusBtn").onclick=()=>{document.body.classList.add("focus");saveSettings()};
+$("bigBtn").onclick=()=>{const s=$("fontRange");s.value=Number(s.value)>=19?16:20;s.dispatchEvent(new Event("input"))};
+$("fontRange").addEventListener("input",e=>{document.documentElement.style.fontSize=e.target.value+"px";$("fontVal").textContent=e.target.value;saveSettings()});
+function saveSettings(){
+  try{localStorage.setItem("xdls-settings",JSON.stringify({
+    theme:document.body.dataset.theme,
+    eq:eqSliders.map(s=>Number(s.value)),
+    bass:$("bassRange").value,
+    reverb:$("reverbRange").value,
+    spatialX:$("spatialX").value,
+    spatialZ:$("spatialZ").value,
+    orbit:$("orbit").checked,
+    comp:$("comp").checked,
+    font:$("fontRange").value,
+    volume:$("volume").value,
+    speed:$("speed").value,
+    loop,shuffle,
+    focus:document.body.classList.contains("focus")
+  }))}catch(e){}
+}
+function loadSettings(){
+  try{
+    const s=JSON.parse(localStorage.getItem("xdls-settings")||"null");if(!s)return;
+    if(s.theme)document.body.dataset.theme=s.theme;
+    if(s.eq&&s.eq.length===bands.length)s.eq.forEach((v,i)=>{eqSliders[i].value=v;eqSliders[i].nextSibling.textContent=v});
+    if(s.bass)$("bassRange").value=s.bass;
+    if(s.reverb)$("reverbRange").value=s.reverb;
+    if(s.spatialX!==undefined)$("spatialX").value=s.spatialX;
+    if(s.spatialZ!==undefined)$("spatialZ").value=s.spatialZ;
+    if(s.orbit!==undefined)$("orbit").checked=!!s.orbit;
+    if(s.comp!==undefined)$("comp").checked=!!s.comp;
+    if(s.font){$("fontRange").value=s.font;$("fontRange").dispatchEvent(new Event("input"))}
+    if(s.volume){$("volume").value=s.volume;mediaEls.forEach(m=>m.volume=s.volume/100)}
+    if(s.speed){$("speed").value=s.speed;mediaEls.forEach(m=>m.playbackRate=Number(s.speed))}
+    if(s.loop){loop=!!s.loop;$("loopBtn").classList.add("on");mediaEls.forEach(m=>m.loop=loop)}
+    if(s.shuffle){shuffle=!!s.shuffle;$("shuffleBtn").classList.add("on")}
+    if(s.focus)document.body.classList.add("focus");
+    refreshSliderLabels();
+  }catch(e){}
+}
+/* IndexedDB：只保存網址類型歌單中繼資料（歌名、類型、來源、加入時間） */
+let idbReady=null;
+function idbOpen(){
+  if(idbReady)return idbReady;
+  idbReady=new Promise((res,rej)=>{
+    const req=indexedDB.open("xdls-music",1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore("playlist-meta",{keyPath:"key"})};
+    req.onsuccess=()=>res(req.result);req.onerror=()=>{idbReady=null;rej(req.error)};
+  });
+  return idbReady;
+}
+function savePlaylistMeta(){
+  idbOpen().then(db=>{
+    const tx=db.transaction("playlist-meta","readwrite"),st=tx.objectStore("playlist-meta");
+    st.clear();
+    playlist.filter(t=>t.persist&&!t.el).forEach(t=>st.put({key:t.url,name:t.name,url:t.url,type:t.type,direct:!!t.direct,addedAt:Date.now()}));
+  }).catch(()=>{});
+}
+function loadPlaylistMeta(){
+  return idbOpen().then(db=>new Promise(res=>{
+    const tx=db.transaction("playlist-meta","readonly"),st=tx.objectStore("playlist-meta");
+    const req=st.getAll();
+    req.onsuccess=()=>{
+      (req.result||[]).sort((a,b)=>a.addedAt-b.addedAt).forEach(r=>{
+        if(playlist.some(t=>t.url===r.url))return;
+        playlist.push({id:nextId++,name:r.name,url:r.url,type:r.type,direct:r.direct,persist:true});
+      });
+      res();
+    };
+    req.onerror=()=>res();
+  })).catch(()=>{});
+}
+document.addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(["input","select","textarea"].includes(tag))return;
+  if(e.code==="Space"){e.preventDefault();togglePlay()}
+  if(e.key==="ArrowRight"&&currentMedia)currentMedia.currentTime+=10;
+  if(e.key==="ArrowLeft"&&currentMedia)currentMedia.currentTime-=10;
+});
+function drawViz(){
+  const c=$("viz"),g=c.getContext("2d"),w=c.width,h=c.height;
+  g.clearRect(0,0,w,h);
+  const bars=64,bw=w/bars;
+  let data=null;
+  if(analyser){data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data)}
+  for(let i=0;i<bars;i++){
+    let v;
+    if(data){const idx=Math.floor(Math.pow(i/bars,1.7)*data.length*.72);v=data[idx]/255}
+    else v=.08+.05*Math.sin(Date.now()/500+i*.45);
+    const bh=Math.max(3,v*h);
+    g.fillStyle=i%5===0?"#d4af37":"#2f83e6";
+    g.fillRect(i*bw+2,h-bh,bw-4,bh);
+  }
+  if($("orbit").checked&&ctx&&panner){
+    orbitAngle+=.008;
+    const x=Math.sin(orbitAngle)*2.4,z=Math.cos(orbitAngle)*2.4;
+    if(panner.positionX){panner.positionX.setTargetAtTime(x,ctx.currentTime,.05);panner.positionZ.setTargetAtTime(z,ctx.currentTime,.05)}
+    else panner.setPosition(x,0,z);
+  }
+  requestAnimationFrame(drawViz);
+}
+/* PWA 安裝提示 */
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBar").style.display="block"});
+$("installBtn").onclick=async()=>{
+  if(!deferredPrompt){notify("此瀏覽器尚未提供安裝提示，可改用瀏覽器選單的「安裝應用程式」");return}
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice.catch(()=>{});
+  deferredPrompt=null;$("installBar").style.display="none";
+};
+window.addEventListener("appinstalled",()=>{$("installBar").style.display="none";notify("已安裝，可在離線時開啟")});
+loadSettings();
+loadPlaylistMeta().then(renderList);
+drawViz();
+/* P0-01：Service Worker 更新管理——上線時檢查更新、版本更新通知、可控重新整理 */
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  const swHadController=!!navigator.serviceWorker.controller; /* 首次安裝不顯示更新通知 */
+  let swRefreshing=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(swRefreshing||!swHadController)return;
+    swRefreshing=true;
+    $("updateBar").style.display="block";
+    $("updateBtn").onclick=()=>location.reload();
+  });
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const swCheck=()=>{navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})};
+  window.addEventListener("online",swCheck);   /* 網路恢復後檢查更新 */
+  setInterval(swCheck,3600000);                /* 每小時背景檢查 */
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)swCheck()});
+}
+</script>
+</body>
+</html>
