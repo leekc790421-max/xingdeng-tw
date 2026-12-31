@@ -58,7 +58,7 @@ export default {
           playerVars: { playsinline: 1, rel: 0 },
           events: {
             onReady: () => { st.textContent = "播放中：" + q; },
-            onError: e => { st.textContent = "YouTube 播放器錯誤（代碼 " + e.data + "），部分影片不允許嵌入。"; }
+            onError: e => { st.textContent = "YouTube 播放器錯誤（代碼 " + e.data + "），部分影片不允許嵌入。可改用下方「在 YouTube 開啟」按鈕。"; }
           },
           ...opts
         });

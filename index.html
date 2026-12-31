@@ -347,8 +347,32 @@ function addFiles(files){
   renderList();
   if(start===0&&playlist.length)playTrack(0);
 }
+function ytIdFrom(url){
+  if(!url)return null;
+  const m=url.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|live\/)|youtu\.be\/|music\.youtube\.com\/watch\?.*?v=)([\w-]{11})/i);
+  if(m)return m[1];
+  if(/^[\w-]{11}$/.test(url))return url; /* 貼上純 11 碼影片代碼 */
+  return null;
+}
+async function playYouTubeEmbed(id){
+  const url="./plugins/youtube-embed.js";
+  if(!loadedPlugins.has(url)){const ok=await loadPlugin(url,"YouTube 嵌入");if(!ok)return}
+  const panel=[...document.querySelectorAll(".plugin-panel")].find(p=>p.textContent.includes("YouTube 嵌入"));
+  if(!panel){notify("YouTube 外掛面板未開啟，請至外掛頁手動啟用");return}
+  document.querySelectorAll("[data-tab]").forEach(b=>{if(b.dataset.tab==="plugin")b.click()});
+  panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const input=panel.querySelector("input");
+  input.value=id;
+  panel.querySelectorAll("button").forEach(b=>{if(b.textContent==="嵌入播放")b.click()});
+}
 function addUrl(){
   const url=$("urlInput").value.trim();if(!url)return;
+  const yt=ytIdFrom(url);
+  if(yt){
+    if(confirm("偵測到 YouTube 內容（"+yt+"）。\n本 App 不下載、不解碼 YouTube 音檔，改以官方 IFrame 播放器嵌入播放？"))
+      {playYouTubeEmbed(yt);$("urlInput").value=""}
+    return;
+  }
   let name="網址媒體";
   try{name=decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).pop()||name)}catch(e){notify("網址格式不正確");return}
   const isVideo=/\.(mp4|webm|mov)(\?|#|$)/i.test(url);
