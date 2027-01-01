@@ -3,6 +3,14 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/api/quote",
+      "destination": "https://tower.xingdeng.tw/api/quote"
+    },
+    {
+      "source": "/api/order",
+      "destination": "https://tower.xingdeng.tw/api/order"
+    },
+    {
       "source": "/lab",
       "destination": "/lab.html"
     },
